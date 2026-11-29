@@ -3,6 +3,19 @@
 All notable changes to WorkSuite AI Studio (formerly OllamaHub) are documented here. Each release is
 also published as a post on the public blog.
 
+## [1.41.0] — 2026-11-29 — Launcher tiles sign you straight in
+Nothing changes when this release is deployed: the new parameters only act when a link carries them, and the
+WorkSuite Cloud launcher sends them only once its `LAUNCHER_LOGIN_INITIATION` switch is on.
+- **Launcher sign-in** (OIDC third-party-initiated login): `GET /api/auth/wsc/start?iss=…&target_link_uri=…&login_hint=…`.
+  A Cloud Admin who clicks the AI Studio tile lands in AI Studio signed in, on the page the link names.
+  - `iss` must be WorkSuite Cloud's issuer (the configured one or an accepted one); any other value shows "That sign-in
+    link is not for this app" and does not sign in.
+  - `target_link_uri` is followed only on AI Studio's own address. Another site, `//host`, `/\host`, `javascript:`,
+    another port or scheme is dropped, and the sign-in lands on the dashboard.
+  - `login_hint` is passed on to WorkSuite Cloud. A launcher sign-in is never silent (`prompt=none`), so someone not
+    signed in to Cloud Admin sees its sign-in page and comes back.
+- Without `iss` the start route works exactly as before.
+
 ## [1.40.0] — 2026-11-28 — WorkSuite Cloud sign-in ready to move to auth.worksuitecloud.com
 Nothing changes when this release is deployed: every new setting defaults to today's behaviour.
 - **The sign-in issuer is one switch** (`WSC_OIDC_ISSUER`): every endpoint comes from that issuer's discovery document, and the keys are fetched per issuer. A sign-in remembers the issuer it started under and the id_token must name that issuer, so changing the setting mid-sign-in fails (or finishes) that one sign-in cleanly.
