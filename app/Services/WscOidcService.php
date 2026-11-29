@@ -125,7 +125,46 @@ class WscOidcService
 
     public static function random(): string { return self::b64u(random_bytes(24)); }
 
-    public function authorizeUrl(string $state, string $nonce, string $challenge, bool $silent = false, ?string $issuer = null): string
+    /**
+     * Launcher sign-in (OIDC Core §4, third-party-initiated login): an initiation request's `iss` must be the
+     * configured issuer or one of the accepted issuers (both WorkSuite issuers are the same OneAuth and session).
+     */
+    public function acceptsInitiationIssuer(string $iss): bool
+    {
+        $iss = rtrim(trim($iss), '/');
+        return $iss !== '' && ($iss === $this->issuer() || in_array($iss, $this->acceptedIssuers(), true));
+    }
+
+    /** AI Studio's own origin (scheme, host and port), from WSC_OIDC_REDIRECT_URI. */
+    public function publicOrigin(): string
+    {
+        $u = parse_url((string) $this->config['redirect_uri']);
+        if (! is_array($u) || empty($u['scheme']) || empty($u['host'])) return '';
+        return strtolower($u['scheme']) . '://' . strtolower($u['host']) . (isset($u['port']) ? ':' . $u['port'] : '');
+    }
+
+    /**
+     * An initiation request's `target_link_uri` as a same-origin path (path + query + fragment), or null when it
+     * is not on $origin: another host, scheme or port, "//host", "/\host", javascript:, or over 2048 characters.
+     */
+    public static function initiationTarget(string $target, string $origin): ?string
+    {
+        if ($target === '' || strlen($target) > 2048 || preg_match('/[\x00-\x20\\\\]/', $target)) return null;
+        if (str_starts_with($target, '/')) return str_starts_with($target, '//') ? null : $target;
+        $u = parse_url($target);
+        if (! is_array($u) || empty($u['scheme']) || empty($u['host']) || $origin === '') return null;
+        $scheme = strtolower($u['scheme']);
+        if (! in_array($scheme, ['http', 'https'], true) || isset($u['user']) || isset($u['pass'])) return null;
+        $default = $scheme === 'https' ? 443 : 80;
+        $o = parse_url($origin);
+        if ($scheme !== ($o['scheme'] ?? '') || strtolower($u['host']) !== ($o['host'] ?? '')
+            || ($u['port'] ?? $default) !== ($o['port'] ?? ($o['scheme'] === 'https' ? 443 : 80))) return null;
+        $path = ($u['path'] ?? '') !== '' ? $u['path'] : '/';
+        if (str_starts_with($path, '//')) return null;
+        return $path . (isset($u['query']) ? '?' . $u['query'] : '') . (isset($u['fragment']) ? '#' . $u['fragment'] : '');
+    }
+
+    public function authorizeUrl(string $state, string $nonce, string $challenge, bool $silent = false, ?string $issuer = null, ?string $loginHint = null): string
     {
         $q = [
             'response_type'         => 'code',
@@ -138,6 +177,7 @@ class WscOidcService
             'code_challenge_method' => 'S256',
         ];
         if ($silent) $q['prompt'] = 'none';
+        if ($loginHint !== null && $loginHint !== '') $q['login_hint'] = $loginHint;
         return $this->discovery($issuer)['authorization_endpoint'] . '?' . http_build_query($q, '', '&', PHP_QUERY_RFC3986);
     }
 

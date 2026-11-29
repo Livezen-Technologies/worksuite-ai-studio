@@ -356,6 +356,97 @@ final class WscSsoTest extends CIUnitTestCase
         $this->assertSame('/models?x=1', WscAuthController::safePath('/models?x=1'));
     }
 
+    // --- Launcher sign-in (OIDC Core §4 third-party-initiated login) ------------------------------
+
+    /** GET the start route with $q; returns [authorize query, flow claims] or the /login query when refused. */
+    private function initiate(array $q): array
+    {
+        $res = $this->get('api/auth/wsc/start?' . http_build_query($q));
+        $loc = $res->response()->getHeaderLine('Location');
+        parse_str((string) parse_url($loc, PHP_URL_QUERY), $out);
+        if (! str_starts_with($loc, self::ISS . '/oauth/authorize?')) return [null, $out];
+        $flow = (new JwtService())->decodeStep($res->response()->getCookie(WscAuthController::FLOW_COOKIE)->getValue(), 'wsc');
+        return [$out, $flow];
+    }
+
+    public function testInitiationFromEitherWorkSuiteIssuerStartsANormalFlowToTheTarget(): void
+    {
+        foreach ([self::ISS, self::ISS . '/'] as $iss) {
+            [$q, $flow] = $this->initiate(['iss' => $iss, 'target_link_uri' => 'https://aistudio.example.test/models?x=1#top', 'silent' => '1', 'sso' => '1']);
+            $this->assertNotNull($q, $iss);
+            $this->assertArrayNotHasKey('prompt', $q, 'an initiated sign-in is never silent');
+            $this->assertArrayNotHasKey('login_hint', $q);
+            $this->assertSame('/models?x=1#top', $flow['from']);
+            $this->assertFalse((bool) $flow['silent']);
+        }
+    }
+
+    public function testInitiationAcceptsTheOtherWorkSuiteIssuerButSignsInAtTheConfiguredOne(): void
+    {
+        $this->useOidc(['issuer' => self::ISS, 'accepted_issuers' => self::ISS . ',' . self::AUTH]);
+        [$q] = $this->initiate(['iss' => self::AUTH, 'target_link_uri' => '/chat']);
+        $this->assertNotNull($q);
+    }
+
+    public function testInitiationFromAForeignIssuerIsRefusedWithAMessage(): void
+    {
+        foreach (['https://evil.example', self::AUTH, ''] as $iss) {
+            [$q, $login] = $this->initiate(['iss' => $iss, 'target_link_uri' => '/chat']);
+            $this->assertNull($q, $iss);
+            $this->assertSame('That sign-in link is not for this app.', $login['wsc_error']);
+        }
+    }
+
+    public function testInitiationDropsTargetsOffThisOrigin(): void
+    {
+        foreach (['https://evil.example/', '//evil.example/x', '/\\evil.example', 'javascript:alert(1)', 'https://aistudio.example.test:8443/models',
+            'http://aistudio.example.test/models', 'https://aistudio.example.test.evil.example/', 'https://user@aistudio.example.test/', '/' . str_repeat('a', 2100)] as $bad) {
+            [$q, $flow] = $this->initiate(['iss' => self::ISS, 'target_link_uri' => $bad]);
+            $this->assertNotNull($q, $bad);
+            $this->assertSame('/', $flow['from'], $bad);
+        }
+        [, $flow] = $this->initiate(['iss' => self::ISS, 'target_link_uri' => '/knowledge']);
+        $this->assertSame('/knowledge', $flow['from']);
+        [, $flow] = $this->initiate(['iss' => self::ISS, 'target_link_uri' => 'https://AIStudio.example.test:443/']);
+        $this->assertSame('/', $flow['from']);
+    }
+
+    public function testInitiationForwardsTheLoginHint(): void
+    {
+        [$q] = $this->initiate(['iss' => self::ISS, 'login_hint' => '  admin@example.com ']);
+        $this->assertSame('admin@example.com', $q['login_hint']);
+        [$q] = $this->initiate(['iss' => self::ISS, 'login_hint' => str_repeat('a', 300)]);
+        $this->assertArrayNotHasKey('login_hint', $q);
+    }
+
+    public function testWithoutIssTheStartRouteIsUnchanged(): void
+    {
+        [$q, $flow] = $this->initiate(['from' => '/models', 'target_link_uri' => 'https://aistudio.example.test/chat', 'login_hint' => 'a@b.c', 'silent' => '1']);
+        $this->assertSame('none', $q['prompt']);
+        $this->assertArrayNotHasKey('login_hint', $q);
+        $this->assertSame('/models', $flow['from']);
+    }
+
+    public function testInitiationIsRefusedUnderLocalPolicy(): void
+    {
+        $this->useOidc(['policy' => 'local']);
+        [$q, $login] = $this->initiate(['iss' => self::ISS]);
+        $this->assertNull($q);
+        $this->assertArrayHasKey('wsc_error', $login);
+    }
+
+    public function testInitiatedSignInThatIsDeniedShowsTheNoAccessMessage(): void
+    {
+        $res = $this->get('api/auth/wsc/start?' . http_build_query(['iss' => self::ISS, 'target_link_uri' => '/chat']));
+        parse_str(parse_url($res->response()->getHeaderLine('Location'), PHP_URL_QUERY), $q);
+        service('superglobals')->setCookie(WscAuthController::FLOW_COOKIE, $res->response()->getCookie(WscAuthController::FLOW_COOKIE)->getValue());
+        $back = $this->get('api/auth/wsc/callback?error=access_denied&state=' . $q['state']);
+        service('superglobals')->unsetCookie(WscAuthController::FLOW_COOKIE);
+        $login = $this->location($back);
+        $this->assertSame('1', $login['wsc_denied']);
+        $this->assertStringContainsString("don't have access", $login['wsc_error']);
+    }
+
     // --- SSO Phase B: issuer bound to the flow --------------------------------------------------
 
     public function testIdTokenIssuerMustBeTheFlowsIssuerUnderTheAccountIssuer(): void

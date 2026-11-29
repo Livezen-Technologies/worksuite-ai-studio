@@ -3,6 +3,19 @@
 All notable changes to WorkSuite AI Studio (formerly OllamaHub) are documented here. Each release is
 also published as a post on the public blog.
 
+## [1.42.0] — 2026-11-29 — Launcher tiles sign you straight in
+Nothing changes when this release is deployed: the new parameters only act when a link carries them, and the
+WorkSuite Cloud launcher sends them only once its `LAUNCHER_LOGIN_INITIATION` switch is on.
+- **Launcher sign-in** (OIDC third-party-initiated login): `GET /api/auth/wsc/start?iss=…&target_link_uri=…&login_hint=…`.
+  A Cloud Admin who clicks the AI Studio tile lands in AI Studio signed in, on the page the link names.
+  - `iss` must be WorkSuite Cloud's issuer (the configured one or an accepted one); any other value shows "That sign-in
+    link is not for this app" and does not sign in.
+  - `target_link_uri` is followed only on AI Studio's own address. Another site, `//host`, `/\host`, `javascript:`,
+    another port or scheme is dropped, and the sign-in lands on the dashboard.
+  - `login_hint` is passed on to WorkSuite Cloud. A launcher sign-in is never silent (`prompt=none`), so someone not
+    signed in to Cloud Admin sees its sign-in page and comes back.
+- Without `iss` the start route works exactly as before.
+
 ## [1.41.0] — 2026-11-29 — Ready for the WorkSuite API Gateway (off by default)
 Nothing changes when this release is deployed: the gateway switch is off, and direct key/secret and access-token calls work as before with it on or off.
 - **The public AI API can sit behind `api.worksuitecloud.com`** (`APIM_GATEWAY_ENABLED`, default `false`). Turned on, a call carrying the gateway's signed assertion (`Authorization: WS-API-Gateway …`) is verified against the gateway's published keys: trusted gateway address (`APIM_GATEWAY_TRUSTED_CIDRS`, empty trusts nothing), ES256 signature, issuer, audience `ai-studio`, a 30–60 s lifetime with 30 s clock skew, the exact method and path, and a one-time request id. Turned off, that scheme is refused with `GATEWAY_DISABLED`. See docs/api-gateway.md.

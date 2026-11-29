@@ -14,6 +14,8 @@ use RuntimeException;
  *
  *   GET /api/auth/wsc/config              -> { enabled }            (the SPA hides the button when off)
  *   GET /api/auth/wsc/start?from=&silent=1 -> 302 to OneAuth, flow state in a short-lived signed cookie
+ *       launcher sign-in (OIDC third-party-initiated login): ?iss=&target_link_uri=&login_hint= — iss must be
+ *       an accepted WorkSuite issuer, target_link_uri on this origin (else dropped); never prompt=none
  *   GET /api/auth/wsc/callback?code&state -> 302 to /login?wsc=ok (refresh cookie set) or /login?wsc_error=…
  *   POST /api/auth/wsc/provision           -> 204; a signed provisioning event (application/jwt) from WorkSuite Cloud
  *   POST /api/auth/wsc/backchannel-logout  -> 200; logout_token (OIDC Back-Channel Logout 1.0) from WorkSuite Cloud
@@ -51,13 +53,31 @@ class WscAuthController extends BaseApiController
 
         $silent = $this->request->getGet('silent') === '1';
         $from   = self::safePath((string) $this->request->getGet('from'));
+        $hint   = null;
+        // Launcher sign-in (OIDC Core §4): `iss` names the OneAuth that sent the person here. It must be ours;
+        // the flow then runs as a normal (never silent) sign-in to `target_link_uri`, when that is on this origin.
+        $initiatedBy = $this->request->getGet('iss');
+        if ($initiatedBy !== null) {
+            if (! $oidc->acceptsInitiationIssuer((string) $initiatedBy)) {
+                return $this->toLogin(['wsc_error' => 'That sign-in link is not for this app.']);
+            }
+            $silent = false;
+            $target = $this->request->getGet('target_link_uri');
+            if ($target !== null) {
+                $path = WscOidcService::initiationTarget((string) $target, $oidc->publicOrigin());
+                if ($path === null) log_message('notice', 'WSC sign-in: dropped a target_link_uri that is not on this origin.');
+                $from = self::safePath($path ?? '/');
+            }
+            $h    = trim((string) $this->request->getGet('login_hint'));
+            $hint = $h !== '' && strlen($h) <= 254 ? $h : null;
+        }
         [$verifier, $challenge] = WscOidcService::pkce();
         $state = WscOidcService::random();
         $nonce = WscOidcService::random();
         $iss   = $oidc->issuer();
 
         try {
-            $url = $oidc->authorizeUrl($state, $nonce, $challenge, $silent, $iss);
+            $url = $oidc->authorizeUrl($state, $nonce, $challenge, $silent, $iss, $hint);
         } catch (RuntimeException $e) {
             return $this->toLogin(['wsc_error' => $e->getMessage()]);
         }

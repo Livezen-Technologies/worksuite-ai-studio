@@ -202,6 +202,19 @@ URI is registered in OneAuth (`npm run sso:phase-b -- register --client staff-ai
 **Move:** back up `.env` to `.env.bak-pre-auth-<yyyymmdd>`, set `WSC_OIDC_ISSUER=https://auth.worksuitecloud.com`,
 reload PHP-FPM, sign in once. **Rollback:** restore the line from the backup (and reload).
 
+**Launcher sign-in** (OIDC Core §4, third-party-initiated login; worksuite-cloud docs/sso-launcher-login.md):
+`GET https://aistudio.worksuitecloud.com/api/auth/wsc/start?iss=<issuer>&target_link_uri=<url>[&login_hint=<email>]`
+is the `initiate_login_uri` of `staff-aistudio`. With `iss` present the route
+- refuses an `iss` that is not `WSC_OIDC_ISSUER` or in `WSC_OIDC_ACCEPTED_ISSUERS` (sign-in page: "That sign-in link is
+  not for this app"), and otherwise signs in at the configured issuer;
+- follows `target_link_uri` only on AI Studio's own origin (the origin of `WSC_OIDC_REDIRECT_URI`) or as a `/path`;
+  anything else is dropped and the sign-in lands on `/`;
+- passes `login_hint` on, and never uses `prompt=none`.
+
+Without `iss` the route is as before. No setting: the launcher sends these links only once OneAuth's
+`LAUNCHER_LOGIN_INITIATION=1` is on. A refused or denied sign-in shows its message and the sign-in page does not try
+the automatic silent sign-in on top of it.
+
 ## Health checks
 
 - `GET /api/ping`: public liveness.
