@@ -21,6 +21,8 @@ export function shouldAutoSignIn(
   const { enabled, signedIn, params } = opts;
   if (!enabled || signedIn || !tab) return false;
   if (params.get('local') === '1' || params.has('wsc') || params.has('wsc_error')) return false;
+  // Signed out at WorkSuite ID (post-logout redirect), or a customer link finished in another browser.
+  if (params.has('signed_out') || params.has('wsc_linked')) return false;
   if (safe(() => device?.getItem(SIGNED_OUT_KEY), null) === '1') return false;
   if (safe(() => tab.getItem(TRIED_KEY), null) === '1') return false;
   // Mark before redirecting, so coming back with login_required never loops.

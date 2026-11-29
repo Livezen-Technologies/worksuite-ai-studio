@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { clearSignedOut, leadsWithWsc, shouldAutoSignIn } from '../lib/wscAuto';
+import { customerStartUrl, loginNotice } from '../lib/customerSso';
 import { Link as RouterLink, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { GradientBackground } from '../site/ui';
 import { EyeIcon, EyeSlashIcon } from '@heroicons/react/20/solid';
@@ -37,6 +38,9 @@ export default function Login() {
   // form sits behind "Use a password instead" (?local=1 shows it straight away).
   const [wscFirst, setWscFirst] = useState(false);
   const wscHandled = useRef(false);
+  // SSO Phase C: customers "Continue with WorkSuite ID" (shown only when AISTUDIO_ONEAUTH_CUSTOMERS is on).
+  const [customerSso, setCustomerSso] = useState(false);
+  const [notice] = useState<string | null>(() => loginNotice(params));
   const navigate = useNavigate();
   const location = useLocation();
   const [email, setEmail] = useState('');
@@ -74,6 +78,9 @@ export default function Login() {
         }
       })
       .catch(() => { setWscEnabled(false); setWscFirst(false); });
+    get<{ enabled: boolean }>('/auth/wsc/customer/config')
+      .then((d) => setCustomerSso(Boolean(d.enabled)))
+      .catch(() => setCustomerSso(false));
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (user) return <Navigate to={from} replace />;
@@ -121,6 +128,19 @@ export default function Login() {
     });
   };
 
+  const continueWithWorkSuiteId = (signup: boolean) => { setBusy('wsc'); window.location.assign(customerStartUrl(from, signup)); };
+  const customerButtons = customerSso && (
+    <div className="mt-6 space-y-3">
+      <div className="flex items-center gap-3 text-xs text-slate-400">
+        <span className="h-px flex-1 bg-slate-200 dark:bg-white/10" /> Customers <span className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
+      </div>
+      <Button size="lg" loading={busy === 'wsc'} disabled={busy !== null} onClick={() => continueWithWorkSuiteId(false)} className="w-full">Continue with WorkSuite ID</Button>
+      <p className="text-center text-sm text-slate-500 dark:text-slate-400">
+        New here? <button type="button" disabled={busy !== null} onClick={() => continueWithWorkSuiteId(true)} className="font-medium text-brand-600 hover:underline dark:text-blue-400">Create a WorkSuite ID</button>
+      </p>
+    </div>
+  );
+
   const passkey = () => run('passkey', async () => { await signInWithPasskey(); clearSignedOut(); navigate(from, { replace: true }); });
   const back = () => { setStep({ kind: 'password' }); setCode(''); setError(null); setFields({}); };
 
@@ -147,12 +167,14 @@ export default function Login() {
           <RouterLink to="/" title="AI Studio home" className="inline-flex"><Logo /></RouterLink>
           <h1 className="mt-8 text-base/6 font-medium text-slate-900 dark:text-white">{heading}</h1>
           <p className="mt-2 text-sm/6 text-slate-500 dark:text-slate-400">{sub}</p>
+          {notice && step.kind === 'password' && <Alert tone="info" className="mt-6">{notice}</Alert>}
 
           {step.kind === 'password' && wscFirst && (
             <div className="mt-8 space-y-5">
               {error && <Alert tone="danger">{error}</Alert>}
               <Button variant="primary" size="lg" loading={busy === 'wsc'} disabled={busy !== null} onClick={() => { setBusy('wsc'); clearSignedOut(); window.location.assign(wscStartUrl(from)); }} className="w-full">Sign in with WorkSuite Cloud</Button>
               <button type="button" onClick={() => { setWscFirst(false); setError(null); }} className="text-sm text-slate-500 hover:text-slate-700 dark:text-slate-400">Use a password instead</button>
+              {customerButtons}
             </div>
           )}
 
@@ -195,6 +217,7 @@ export default function Login() {
                   <Button size="lg" icon={FingerPrintIcon} loading={busy === 'passkey'} disabled={busy !== null} onClick={passkey} className="w-full">Sign in with a passkey</Button>
                 </>
               )}
+              {customerButtons}
             </>
           )}
 

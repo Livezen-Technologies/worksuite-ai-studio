@@ -40,6 +40,18 @@ class Services extends BaseService
     }
 
     /** The WorkSuite API Gateway assertion receiver (docs/api-gateway.md). Tests swap it with Services::injectMock('gatewayReceiver', ...). */
+    /**
+     * SSO Phase C: "Continue with WorkSuite ID" for customers (WSC_CUSTOMER_OIDC_*, AISTUDIO_ONEAUTH_CUSTOMERS).
+     * Tests swap it with Services::injectMock('customerSso', ...).
+     */
+    public static function customerSso(bool $getShared = true): \App\Services\CustomerSsoService
+    {
+        if ($getShared) {
+            return static::getSharedInstance('customerSso');
+        }
+        return \App\Services\CustomerSsoService::fromEnv();
+    }
+
     public static function gatewayReceiver(bool $getShared = true): \App\Libraries\Gateway\GatewayReceiver
     {
         if ($getShared) {

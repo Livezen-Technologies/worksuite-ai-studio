@@ -92,11 +92,19 @@ class JwtService
         return $payload && ($payload['type'] ?? '') === $purpose ? $payload : null;
     }
 
-    /** The session-origin claims of a token payload (only `wsc` and `wsc_sid`). */
+    /**
+     * The session-origin claims of a token payload: `wsc` and `wsc_sid`; for a customer sign-in through
+     * WorkSuite ID (SSO Phase C) also `wsc_client` = customer and `wsc_iss`, so a logout token for one client
+     * never ends the other client's sessions.
+     */
     public static function sessionClaims(array $payload): array
     {
         if (empty($payload['wsc'])) return [];
-        return ['wsc' => 1, 'wsc_sid' => mb_substr((string) ($payload['wsc_sid'] ?? ''), 0, 191)];
+        $out = ['wsc' => 1, 'wsc_sid' => mb_substr((string) ($payload['wsc_sid'] ?? ''), 0, 191)];
+        if (($payload['wsc_client'] ?? '') === 'customer') {
+            $out += ['wsc_client' => 'customer', 'wsc_iss' => mb_substr((string) ($payload['wsc_iss'] ?? ''), 0, 191)];
+        }
+        return $out;
     }
 
     public function accessTtl(): int

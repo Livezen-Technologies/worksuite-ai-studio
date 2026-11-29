@@ -40,6 +40,16 @@ $routes->group('api/auth', ['namespace' => 'App\Controllers\Api'], static functi
     $routes->get('wsc/callback', 'WscAuthController::callback');
     $routes->post('wsc/provision', 'WscAuthController::provision');
     $routes->post('wsc/backchannel-logout', 'WscAuthController::backchannelLogout');
+    // SSO Phase C: customers continue with WorkSuite ID (off unless WSC_CUSTOMER_OIDC_* are set and
+    // AISTUDIO_ONEAUTH_CUSTOMERS is not local; the back-channel logout works whenever the client is set).
+    $routes->get('wsc/customer/config', 'CustomerSsoController::config');
+    $routes->get('wsc/customer/start', 'CustomerSsoController::start');
+    $routes->get('wsc/customer/callback', 'CustomerSsoController::callback');
+    $routes->get('wsc/customer/link', 'CustomerSsoController::linkInfo');
+    $routes->post('wsc/customer/link/password', 'CustomerSsoController::linkPassword');
+    $routes->post('wsc/customer/link/email', 'CustomerSsoController::linkEmail');
+    $routes->get('wsc/customer/link/confirm', 'CustomerSsoController::linkConfirm');
+    $routes->post('wsc/customer/backchannel-logout', 'CustomerSsoController::backchannelLogout');
 });
 
 /*

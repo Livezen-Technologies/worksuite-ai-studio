@@ -3,6 +3,28 @@
 All notable changes to WorkSuite AI Studio (formerly OllamaHub) are documented here. Each release is
 also published as a post on the public blog.
 
+## [1.43.0] — 2026-11-29 — Customers continue with WorkSuite ID (off by default)
+Nothing changes when this release is deployed: no customer client is configured and `AISTUDIO_ONEAUTH_CUSTOMERS`
+defaults to `local`. SSO Phase C (worksuite-cloud `docs/sso-phase-c-customer-apps.md`); staff sign-in is unchanged.
+- **"Continue with WorkSuite ID" and "Create a WorkSuite ID"** on the sign-in page for customers (role `customer`),
+  through a new customer client (`WSC_CUSTOMER_OIDC_ISSUER`, default `https://auth.worksuitecloud.com`;
+  `WSC_CUSTOMER_OIDC_CLIENT_ID`, `_CLIENT_SECRET`, `_REDIRECT_URI`), kept apart from the staff client. Authorization
+  code with PKCE S256, nonce, a single-use state bound to the browser, `prompt=create` for sign-up; the id_token is
+  checked against the issuer the sign-in started under, and its email must be verified.
+- **Linking by verified email, never merged:** a linked customer signs in; a new address gets a new customer account
+  (no password); an unlinked customer account with the same address must prove itself once on `/login/link` with
+  its password (and two-step code) or a one-time link mailed to it (1 hour). A link opened in another browser links
+  but does not sign that browser in. Staff addresses, `staff:` subjects and accounts linked elsewhere are refused.
+  Every outcome is audited (`wsc customer …`).
+- **Switch `AISTUDIO_ONEAUTH_CUSTOMERS`:** `local` (default) | `oneauth_optional` | `oneauth_preferred` |
+  `oneauth_required`. Under `oneauth_required` password and passkey sign-in are refused for linked customer
+  accounts, except `AISTUDIO_ONEAUTH_BREAKGLASS` emails and never-linked accounts. Staff stay on `WSC_SSO_POLICY`,
+  which no longer applies to customer accounts.
+- **Back-channel logout for customers:** `POST /api/auth/wsc/customer/backchannel-logout` (audience
+  `customer-aistudio`). Customer sessions carry their own marker, `sid` and `iss`, so a customer logout token never
+  ends a staff session and a staff one never ends a customer session. It keeps working under `local`.
+- Database: migration `2026-11-29-000042_AddWscEndedSessionsClient` (`wsc_ended_sessions.client`).
+
 ## [1.42.0] — 2026-11-29 — Launcher tiles sign you straight in
 Nothing changes when this release is deployed: the new parameters only act when a link carries them, and the
 WorkSuite Cloud launcher sends them only once its `LAUNCHER_LOGIN_INITIATION` switch is on.

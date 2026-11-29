@@ -14,6 +14,19 @@ Self-hosted AI control plane, live at https://aistudio.livezentech.com (`/var/ww
 - **CI:** `.github/workflows/ci.yml` runs backend tests, the frontend type-check/tests/build and the MCP server build
   on every pull request.
 
+## Sign-in through WorkSuite Cloud and WorkSuite ID
+
+- **Staff:** "Sign in with WorkSuite Cloud" (client `staff-aistudio`, `WSC_OIDC_*`, `WSC_SSO_POLICY`).
+- **Customers (SSO Phase C):** "Continue with WorkSuite ID" and "Create a WorkSuite ID" (client `customer-aistudio`,
+  `WSC_CUSTOMER_OIDC_ISSUER` default `https://auth.worksuitecloud.com`, `WSC_CUSTOMER_OIDC_CLIENT_ID`,
+  `WSC_CUSTOMER_OIDC_CLIENT_SECRET`, `WSC_CUSTOMER_OIDC_REDIRECT_URI`; switch `AISTUDIO_ONEAUTH_CUSTOMERS`, default
+  `local`; `AISTUDIO_ONEAUTH_BREAKGLASS`). Off until the client is registered on OneAuth
+  (`npm run sso:phase-c -- register --client customer-aistudio --secret-file /root/wsc-customer-secrets/customer-aistudio`)
+  and the switch is set to `oneauth_optional`.
+
+Settings, URIs, linking rules, back-channel logout, rollout and rollback: [`docs/runbook.md`](docs/runbook.md)
+("WorkSuite Cloud sign-in" and "Continue with WorkSuite ID"). Example lines are in `env`.
+
 ## WorkSuite Sinhala AI Engine
 
 AI Studio is the **build & training zone** for the offline WorkSuite Sinhala AI Engine: dataset rights and frozen

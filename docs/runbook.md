@@ -215,6 +215,66 @@ Without `iss` the route is as before. No setting: the launcher sends these links
 `LAUNCHER_LOGIN_INITIATION=1` is on. A refused or denied sign-in shows its message and the sign-in page does not try
 the automatic silent sign-in on top of it.
 
+## Continue with WorkSuite ID (customers, SSO Phase C)
+
+Contract: worksuite-cloud `docs/sso-phase-c-customer-apps.md`. Client `customer-aistudio` (audience `customer`,
+first-party, PKCE required), separate from `staff-aistudio`. Deploying the release changes nothing: no client is
+configured and the switch defaults to `local`. Only accounts with the role `customer` are governed; staff keep
+`WSC_SSO_POLICY` above.
+
+| Setting | Default | What it does |
+|---|---|---|
+| `WSC_CUSTOMER_OIDC_ISSUER` | `https://auth.worksuitecloud.com` | Endpoints from its discovery document. The id_token's `iss` must be the issuer the sign-in started under. |
+| `WSC_CUSTOMER_OIDC_CLIENT_ID` / `_CLIENT_SECRET` / `_REDIRECT_URI` | unset | All three set, or customer sign-in is off. The secret comes from the file `register` wrote. |
+| `AISTUDIO_ONEAUTH_CUSTOMERS` | `local` | `local`: no button; start, callback and link routes refused. `oneauth_optional` / `oneauth_preferred`: "Continue with WorkSuite ID" and "Create a WorkSuite ID" on `/login`, passwords keep working. `oneauth_required`: password and passkey sign-in (and their two-step) refused (403) for customer accounts linked to a WorkSuite ID. `optional`, `preferred`, `required` work too; unknown values mean `local` (logged). AI Studio has no self-service password reset or sign-up, so there is nothing else to turn off. |
+| `AISTUDIO_ONEAUTH_BREAKGLASS` | empty | Customer emails that keep password sign-in under `oneauth_required`. Never-linked customers keep it anyway. |
+| `WSC_OIDC_ACCEPTED_ISSUERS` | both WorkSuite issuers | The existing setting: issuers accepted on customer logout tokens too. |
+
+URIs (OneAuth checklist row `customer-aistudio`):
+- redirect `https://aistudio.worksuitecloud.com/api/auth/wsc/customer/callback`
+- back-channel logout `https://aistudio.worksuitecloud.com/api/auth/wsc/customer/backchannel-logout`
+- post-logout `https://aistudio.worksuitecloud.com/login?signed_out=1` (AI Studio does not start an RP-initiated
+  logout itself; the sign-in page shows "You are signed out" there and does not try the silent staff sign-in)
+
+**Linking** is by verified email and never merges two accounts: a customer linked to the subject signs in; an
+unknown address gets a new active `customer` account with no usable password (`!wsc`), linked; an unlinked customer
+account with the same address is not signed in but sent to `/login/link`, where one proof links it: its password
+(plus its authenticator or recovery code when two-step is on; the attempts share the sign-in throttles), or a
+one-time link mailed to the account (1 hour, single use, 3 an hour). A mailed link opened in another browser links
+but does not sign that browser in. A staff address, a `staff:` subject, an account linked to another WorkSuite ID
+or a removed account is refused. Every outcome is in the audit log as `wsc customer …`.
+
+The mailed link uses the SMTP settings in Settings → SMTP (the notification emails' settings), or CodeIgniter's
+`email.*` settings when no SMTP host is set. Without a sender address the "email me a link" proof answers 503 and
+the password proof still works.
+
+**Sessions** are AI Studio's refresh token: 14 days from sign-in, not extended by use (inside OneAuth's 14 days
+idle / 30 days), access tokens 1 hour. A WorkSuite ID session's tokens carry `wsc_client=customer` and the
+id_token's `sid` and `iss`.
+
+**Back-channel logout:** `POST /api/auth/wsc/customer/backchannel-logout` (form field `logout_token`): RS256 against
+its `iss`'s JWKS, `iss` accepted, `aud` = `customer-aistudio`, `iat` within 5 minutes, `exp` not passed, the
+logout event, no `nonce`, `sub` or `sid`, an unseen `jti`. `sid` ends that sign-in's customer sessions; only
+`sub` ends every WorkSuite ID session of that customer. Staff sessions are never touched (and staff logout tokens
+never end customer sessions). `200` with `no-store`, or `400 {"error":"invalid_request"}`; `404` while the client
+is not configured. It works under every `AISTUDIO_ONEAUTH_CUSTOMERS` value, so a rollback keeps single logout.
+
+**Rollout** (each step in order; `oneauth_preferred` and `oneauth_required` only with the owner's written OK):
+1. Deploy worksuite-cloud with the `customer-aistudio` checklist row (a separate worksuite-cloud PR adds it).
+2. Deploy this release (`spark migrate` adds `wsc_ended_sessions.client`). Nothing changes.
+3. On OneAuth: `cd /opt/wscloud-api && npm run sso:phase-c -- register --client customer-aistudio --secret-file /root/wsc-customer-secrets/customer-aistudio`
+   (the directory must exist with mode 0700 and the file must not).
+4. On 40.160.59.57: back up `/var/www/ollamahub/.env` as `.env.bak-pre-auth-<yyyymmdd>`; add
+   `WSC_CUSTOMER_OIDC_CLIENT_ID = customer-aistudio`, the secret from the file, and
+   `WSC_CUSTOMER_OIDC_REDIRECT_URI = https://aistudio.worksuitecloud.com/api/auth/wsc/customer/callback`; set
+   `AISTUDIO_ONEAUTH_CUSTOMERS = oneauth_optional`; reload PHP-FPM; continue with WorkSuite ID once and sign out
+   once.
+5. Check `npm run sso:phase-c -- status` on OneAuth: `customer-aistudio` in use with `gateReached: true`.
+
+**Rollback:** `AISTUDIO_ONEAUTH_CUSTOMERS = local` and reload PHP-FPM; then, if wanted,
+`npm run sso:phase-c -- unregister --client customer-aistudio`. Accounts created or linked stay; created ones have
+no password (an administrator sets one in Users if needed).
+
 ## Health checks
 
 - `GET /api/ping`: public liveness.

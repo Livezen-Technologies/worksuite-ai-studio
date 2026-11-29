@@ -30,6 +30,9 @@ class WscOidcService
     /** The two WorkSuite issuers: the account issuer (today) and the auth issuer (Phase B). */
     public const WORKSUITE_ISSUERS = ['https://account.worksuitecloud.com/oauth', 'https://auth.worksuitecloud.com'];
 
+    /** The auth issuer: the default for the customer client (SSO Phase C). */
+    public const AUTH_ISSUER = 'https://auth.worksuitecloud.com';
+
     public const POLICIES = ['local', 'oneauth_optional', 'oneauth_preferred', 'oneauth_required'];
 
     public const LOGOUT_EVENT = 'http://schemas.openid.net/event/backchannel-logout';
@@ -164,7 +167,29 @@ class WscOidcService
         return $path . (isset($u['query']) ? '?' . $u['query'] : '') . (isset($u['fragment']) ? '#' . $u['fragment'] : '');
     }
 
-    public function authorizeUrl(string $state, string $nonce, string $challenge, bool $silent = false, ?string $issuer = null, ?string $loginHint = null): string
+    /**
+     * SSO Phase C: the customer client (audience `customer`), kept apart from the staff client above.
+     *
+     *   WSC_CUSTOMER_OIDC_ISSUER        default https://auth.worksuitecloud.com (endpoints from its discovery)
+     *   WSC_CUSTOMER_OIDC_CLIENT_ID, WSC_CUSTOMER_OIDC_CLIENT_SECRET, WSC_CUSTOMER_OIDC_REDIRECT_URI
+     *                                   all three set, or customer sign-in is off (enabled() false)
+     *   WSC_OIDC_ACCEPTED_ISSUERS       the existing setting: issuers accepted on customer logout tokens too
+     */
+    public static function customerFromEnv(?callable $http = null): self
+    {
+        return new self([
+            'issuer'           => rtrim((string) env('WSC_CUSTOMER_OIDC_ISSUER', ''), '/') ?: self::AUTH_ISSUER,
+            'client_id'        => (string) env('WSC_CUSTOMER_OIDC_CLIENT_ID', ''),
+            'client_secret'    => (string) env('WSC_CUSTOMER_OIDC_CLIENT_SECRET', ''),
+            'redirect_uri'     => (string) env('WSC_CUSTOMER_OIDC_REDIRECT_URI', ''),
+            'accepted_issuers' => (string) env('WSC_OIDC_ACCEPTED_ISSUERS', ''),
+        ], $http);
+    }
+
+    /**
+     * @param string|null $prompt an explicit prompt (`create` opens "create a WorkSuite ID"); $silent wins (`none`)
+     */
+    public function authorizeUrl(string $state, string $nonce, string $challenge, bool $silent = false, ?string $issuer = null, ?string $loginHint = null, ?string $prompt = null): string
     {
         $q = [
             'response_type'         => 'code',
@@ -177,6 +202,7 @@ class WscOidcService
             'code_challenge_method' => 'S256',
         ];
         if ($silent) $q['prompt'] = 'none';
+        elseif ($prompt !== null && $prompt !== '') $q['prompt'] = $prompt;
         if ($loginHint !== null && $loginHint !== '') $q['login_hint'] = $loginHint;
         return $this->discovery($issuer)['authorization_endpoint'] . '?' . http_build_query($q, '', '&', PHP_QUERY_RFC3986);
     }
@@ -204,6 +230,8 @@ class WscOidcService
     }
 
     public function clientId(): string { return (string) $this->config['client_id']; }
+
+    public function redirectUri(): string { return (string) $this->config['redirect_uri']; }
 
     /**
      * Claims of a compact RS256 JWS whose iss is one of $issuers (default: the configured issuer) and whose
