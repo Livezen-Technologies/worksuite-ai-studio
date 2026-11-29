@@ -64,7 +64,8 @@ final class WscSsoTest extends CIUnitTestCase
         ])->addKey('id', true)->createTable('audit_logs');
         $forge->addField(['jti' => ['type' => 'VARCHAR', 'constraint' => 191], 'expires_at' => ['type' => 'DATETIME']])->addKey('jti', true)->createTable('wsc_seen_jti');
         $forge->addField(['id' => ['type' => 'INTEGER', 'auto_increment' => true], 'sid' => ['type' => 'VARCHAR', 'constraint' => 191, 'null' => true],
-            'user_id' => ['type' => 'INTEGER', 'null' => true], 'ended_at' => ['type' => 'DATETIME'], 'expires_at' => ['type' => 'DATETIME']])
+            'user_id' => ['type' => 'INTEGER', 'null' => true], 'client' => ['type' => 'VARCHAR', 'constraint' => 16, 'null' => true],
+            'ended_at' => ['type' => 'DATETIME'], 'expires_at' => ['type' => 'DATETIME']])
             ->addKey('id', true)->createTable('wsc_ended_sessions');
         $this->db->table('roles')->insertBatch([['name' => 'super_admin', 'label' => 'Super admin'], ['name' => 'viewer', 'label' => 'Viewer'],
             ['name' => 'admin', 'label' => 'Admin'], ['name' => 'customer', 'label' => 'Customer']]);

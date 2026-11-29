@@ -114,17 +114,24 @@ class WscAccountSync
      * of the user linked to $sub. Local-only users and password/passkey sessions are never touched.
      * Kept for the refresh-token lifetime. Returns how many rows were recorded (0 when nothing matched).
      */
-    public function endSessions(string $sid, string $sub, int $keepFor): int
+    public function endSessions(string $sid, string $sub, int $keepFor, string $client = 'staff'): int
     {
+        $client = $client === 'customer' ? 'customer' : 'staff';
         $now = date('Y-m-d H:i:s');
-        $row = ['ended_at' => $now, 'expires_at' => date('Y-m-d H:i:s', time() + $keepFor)];
+        $row = ['ended_at' => $now, 'expires_at' => date('Y-m-d H:i:s', time() + $keepFor), 'client' => $client];
         $t = $this->db->table('wsc_ended_sessions');
         $t->where('expires_at <', $now)->delete();
         if ($sid !== '') {
             $this->db->table('wsc_ended_sessions')->insert($row + ['sid' => $sid, 'user_id' => null]);
             return 1;
         }
-        $user = $sub !== '' ? $this->db->table('users')->select('id')->where('wsc_sub', $sub)->get()->getRow('id') : null;
+        $user = null;
+        if ($sub !== '') {
+            $q = $this->db->table('users')->select('users.id')->where('users.wsc_sub', $sub);
+            // SSO Phase C: a customer logout token only reaches customer accounts.
+            if ($client === 'customer') $q->join('roles', 'roles.id = users.role_id')->where('roles.name', 'customer');
+            $user = $q->get()->getRow('id');
+        }
         if (! $user) return 0;
         $this->db->table('wsc_ended_sessions')->insert($row + ['sid' => null, 'user_id' => (int) $user]);
         return 1;
@@ -132,7 +139,9 @@ class WscAccountSync
 
     /**
      * Whether a token payload belongs to a OneAuth session that a back-channel logout ended. Only tokens
-     * marked `wsc` (made by "Sign in with WorkSuite Cloud") can match.
+     * marked `wsc` (made by "Sign in with WorkSuite Cloud" or, with `wsc_client` = customer, "Continue with
+     * WorkSuite ID") can match, and only rows recorded for the same client (rows from before SSO Phase C
+     * carry no client and are staff rows).
      */
     public function sessionEnded(array $payload): bool
     {
@@ -143,7 +152,13 @@ class WscAccountSync
                 ->groupStart()->where('sid', null)->where('user_id', (int) ($payload['sub'] ?? 0))
                     ->where('ended_at >=', date('Y-m-d H:i:s', (int) ($payload['iat'] ?? 0)))->groupEnd();
             if ($sid !== '') $q->orWhere('sid', $sid);
-            return $q->groupEnd()->countAllResults() > 0;
+            $q->groupEnd();
+            if (($payload['wsc_client'] ?? '') === 'customer') {
+                $q->where('client', 'customer');
+            } else {
+                $q->groupStart()->where('client', null)->orWhere('client', 'staff')->groupEnd();
+            }
+            return $q->countAllResults() > 0;
         } catch (\Throwable $e) {
             // Table missing (migration not run yet): logout from WorkSuite Cloud can't apply; say so.
             log_message('error', 'Back-channel logout check failed: {msg}', ['msg' => $e->getMessage()]);

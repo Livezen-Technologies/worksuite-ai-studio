@@ -2,7 +2,9 @@
 
 namespace App\Controllers\Api;
 
+use App\Filters\AuditFilter;
 use App\Models\UserModel;
+use App\Services\CustomerSsoService;
 use App\Services\JwtService;
 use App\Services\TotpService;
 use App\Services\WscAccountSync;
@@ -248,11 +250,19 @@ class AuthController extends BaseApiController
 
     /**
      * WSC_SSO_POLICY=oneauth_required: the server refuses local sign-in (password, its 2FA step, passkey)
-     * for accounts linked to WorkSuite Cloud, except the break-glass ones (WSC_SSO_BREAKGLASS).
+     * for staff accounts linked to WorkSuite Cloud, except the break-glass ones (WSC_SSO_BREAKGLASS).
+     * Customer accounts follow AISTUDIO_ONEAUTH_CUSTOMERS instead (SSO Phase C, CustomerSsoService).
      */
     private function localSignInRefused(?array $user)
     {
-        if (! $user || ! service('wscOidc')->refusesLocalSignIn($user)) return null;
+        if (! $user) return null;
+        $customers = service('customerSso');
+        if ($customers->isCustomer($user)) {
+            if (! $customers->refusesLocalSignIn($user)) return null;
+            AuditFilter::record('wsc customer refused (local sign-in, oneauth_required)', '/api/auth/login', (int) $user['id'], (string) $user['email'], 403);
+            return $this->failure(CustomerSsoService::REQUIRED_MESSAGE, 403);
+        }
+        if (! service('wscOidc')->refusesLocalSignIn($user)) return null;
         return $this->failure('Sign in with WorkSuite Cloud. Password sign-in is turned off for this account.', 403);
     }
 

@@ -5,6 +5,7 @@ import { useAuth } from './lib/auth';
 import { AppShell } from './layout/AppShell';
 import { Button, EmptyState, Spinner } from './components/ui';
 const Login = lazy(() => import('./pages/Login'));
+const WscLink = lazy(() => import('./pages/WscLink'));
 
 const Account = lazy(() => import('./pages/Account'));
 // Public site (Radiant): landing for signed-out visitors at /, plus pricing, company and the release blog.
@@ -118,6 +119,7 @@ export function App() {
   return (
     <Routes>
       <Route path="/login" element={<Public><Login /></Public>} />
+      <Route path="/login/link" element={<Public><WscLink /></Public>} />
       <Route path="/pricing" element={<Public><SitePricing /></Public>} />
       <Route path="/company" element={<Public><SiteCompany /></Public>} />
       <Route path="/blog" element={<Public><SiteBlog /></Public>} />

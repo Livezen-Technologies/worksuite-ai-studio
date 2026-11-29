@@ -106,3 +106,24 @@
 # Emails that keep password sign-in under oneauth_required (comma list). Local accounts never linked to
 # WorkSuite Cloud always keep it.
 # WSC_SSO_BREAKGLASS =
+
+#--------------------------------------------------------------------
+# CONTINUE WITH WORKSUITE ID (customers; SSO Phase C)
+#--------------------------------------------------------------------
+
+# The customer client (customer-aistudio), separate from the staff client above. Made on OneAuth with
+# `npm run sso:phase-c -- register --client customer-aistudio --secret-file /root/wsc-customer-secrets/customer-aistudio`;
+# the secret is only in that file. With the client id, secret or redirect URI unset, customer sign-in is off.
+# WSC_CUSTOMER_OIDC_ISSUER = https://auth.worksuitecloud.com   (the default; endpoints from its discovery)
+# WSC_CUSTOMER_OIDC_CLIENT_ID = customer-aistudio
+# WSC_CUSTOMER_OIDC_CLIENT_SECRET =
+# WSC_CUSTOMER_OIDC_REDIRECT_URI = https://aistudio.worksuitecloud.com/api/auth/wsc/customer/callback
+# Customer logout tokens are accepted from WSC_OIDC_ACCEPTED_ISSUERS (above).
+
+# local (default: no button; start, callback and link routes refused) | oneauth_optional | oneauth_preferred |
+# oneauth_required (optional / preferred / required also work). Only role `customer` accounts are governed;
+# staff follow WSC_SSO_POLICY. oneauth_required refuses password and passkey sign-in for customer accounts linked
+# to a WorkSuite ID and needs the owner's written OK. The back-channel logout works under every value.
+# AISTUDIO_ONEAUTH_CUSTOMERS = local
+# Customer emails that keep password sign-in under oneauth_required (comma list). Never-linked accounts keep it anyway.
+# AISTUDIO_ONEAUTH_BREAKGLASS =
