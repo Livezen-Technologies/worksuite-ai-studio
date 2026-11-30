@@ -3,6 +3,21 @@
 All notable changes to WorkSuite AI Studio (formerly OllamaHub) are documented here. Each release is
 also published as a post on the public blog.
 
+## [1.44.0] — 2026-11-30 — The shared WorkSuite admin layout
+The signed-in frame is now the one every WorkSuite admin uses (`@worksuite/admin-shell` v0.1.3, the Cloud Admin's
+layout). Same pages, routes and permissions; nothing changes on the server.
+- **Top bar:** WorkSuite logo, an **Admin** badge (**Console** for customer accounts) and a violet **AI STUDIO** badge;
+  "Go to a screen…" search over the pages you may open, ⌘K / Ctrl+K palette (a search button opens it on phones),
+  the 9-dot launcher (admins only, same feed and fallback list), the notifications bell (same feed, "Mark all
+  read", opening an item goes to Notifications), Light / Dark / System, and the account menu (Account security,
+  Settings, Sign out).
+- **Rail and section menu:** the eight NAV sections are the rail; the section menu shows the active section's pages
+  and can be hidden ("Hide menu", remembered in this browser). Phones get one drawer with every section.
+- **Breadcrumbs** read section › page (no home icon). The ⌘K palette matches page and section names (no longer the
+  one-line descriptions).
+- The package is vendored as `frontend/vendor/worksuite-admin-shell-0.1.3.tgz` (the server builds without GitHub
+  credentials).
+
 ## [1.43.0] — 2026-11-29 — Customers continue with WorkSuite ID (off by default)
 Nothing changes when this release is deployed: no customer client is configured and `AISTUDIO_ONEAUTH_CUSTOMERS`
 defaults to `local`. SSO Phase C (worksuite-cloud `docs/sso-phase-c-customer-apps.md`); staff sign-in is unchanged.
