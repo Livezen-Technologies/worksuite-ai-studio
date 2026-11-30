@@ -2,15 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 import { clearSignedOut, leadsWithWsc, shouldAutoSignIn } from '../lib/wscAuto';
 import { customerStartUrl, loginNotice } from '../lib/customerSso';
 import { Link as RouterLink, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { GradientBackground } from '../site/ui';
-import { EyeIcon, EyeSlashIcon } from '@heroicons/react/20/solid';
-import { FingerPrintIcon } from '@heroicons/react/24/outline';
 import { useAuth, type Session } from '../lib/auth';
 import { ApiError, get, post } from '../lib/api';
 import { passkeysSupported } from '../lib/webauthn';
-import { Alert, Button, Input } from '../components/ui';
 import { RecoveryCodes, TotpEnrol } from '../components/security';
-import { Logo } from '../layout/Logo';
+import { Alert, Button, Divider, Field, PasskeyButton, PasswordField, linkCls } from '../auth-kit';
+import { AuthFrame, WORKSUITE_ID_LABEL, WorkSuiteMark } from './AuthFrame';
 
 /** password → (mfa | setup → codes) → signed in. */
 type Step =
@@ -21,7 +18,7 @@ type Step =
 
 type Busy = 'password' | 'passkey' | 'code' | 'wsc' | null;
 
-/** Where "Sign in with WorkSuite Cloud" starts (a full-page redirect through the API). */
+/** Where the staff "Continue with WorkSuite ID" starts (a full-page redirect through the API). */
 export function wscStartUrl(from: string, silent = false): string {
   const q = new URLSearchParams();
   if (from && from !== '/') q.set('from', from);
@@ -45,7 +42,6 @@ export default function Login() {
   const location = useLocation();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [show, setShow] = useState(false);
   const [code, setCode] = useState('');
   const [step, setStep] = useState<Step>({ kind: 'password' });
   const [busy, setBusy] = useState<Busy>(null);
@@ -129,14 +125,28 @@ export default function Login() {
   };
 
   const continueWithWorkSuiteId = (signup: boolean) => { setBusy('wsc'); window.location.assign(customerStartUrl(from, signup)); };
+  // Staff (WSC_SSO_POLICY) and customers (AISTUDIO_ONEAUTH_CUSTOMERS) are two OneAuth clients with the one wording,
+  // so each button is described by the line under it.
+  const startStaff = () => { setBusy('wsc'); clearSignedOut(); window.location.assign(wscStartUrl(from)); };
+  const staffButton = (lead: boolean) => (
+    <div className="flex flex-col gap-2">
+      <Button type="button" tone={lead ? 'primary' : 'outline'} busy={busy === 'wsc'} disabled={busy !== null} onClick={startStaff}>
+        <WorkSuiteMark />
+        {WORKSUITE_ID_LABEL}
+      </Button>
+      {customerSso && <p className="text-center text-[12.5px] text-[var(--p-muted)]">For WorkSuite staff.</p>}
+    </div>
+  );
   const customerButtons = customerSso && (
-    <div className="mt-6 space-y-3">
-      <div className="flex items-center gap-3 text-xs text-slate-400">
-        <span className="h-px flex-1 bg-slate-200 dark:bg-white/10" /> Customers <span className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
-      </div>
-      <Button size="lg" loading={busy === 'wsc'} disabled={busy !== null} onClick={() => continueWithWorkSuiteId(false)} className="w-full">Continue with WorkSuite ID</Button>
-      <p className="text-center text-sm text-slate-500 dark:text-slate-400">
-        New here? <button type="button" disabled={busy !== null} onClick={() => continueWithWorkSuiteId(true)} className="font-medium text-brand-600 hover:underline dark:text-blue-400">Create a WorkSuite ID</button>
+    <div className="flex flex-col gap-2">
+      <Divider>Customers</Divider>
+      <Button type="button" tone="outline" busy={busy === 'wsc'} disabled={busy !== null} onClick={() => continueWithWorkSuiteId(false)}>
+        <WorkSuiteMark />
+        {WORKSUITE_ID_LABEL}
+      </Button>
+      <p className="text-center text-[13px] text-[var(--p-muted)]">
+        For AI Studio customers. New here?{' '}
+        <button type="button" disabled={busy !== null} onClick={() => continueWithWorkSuiteId(true)} className={linkCls}>Create a WorkSuite ID</button>
       </p>
     </div>
   );
@@ -158,110 +168,70 @@ export default function Login() {
   }[step.kind];
 
   return (
-    // Radiant sign-in: a card on the site's gradient. The forms inside are the app's (password, passkey, 2FA, codes).
-    <main className="min-h-full overflow-hidden bg-gray-50 font-[Switzer,_ui-sans-serif,_system-ui,_sans-serif] dark:bg-slate-950">
-      <GradientBackground />
-      <div className="isolate flex min-h-dvh items-center justify-center p-6 lg:p-8">
-        <div className="w-full max-w-md rounded-xl bg-white shadow-md ring-1 ring-black/5 dark:bg-slate-900 dark:ring-white/10">
-        <div className="p-7 sm:p-11">
-          <RouterLink to="/" title="AI Studio home" className="inline-flex"><Logo /></RouterLink>
-          <h1 className="mt-8 text-base/6 font-medium text-slate-900 dark:text-white">{heading}</h1>
-          <p className="mt-2 text-sm/6 text-slate-500 dark:text-slate-400">{sub}</p>
-          {notice && step.kind === 'password' && <Alert tone="info" className="mt-6">{notice}</Alert>}
+    <AuthFrame
+      title={heading}
+      sub={sub}
+      footer={<RouterLink to="/" className={linkCls}>About AI Studio</RouterLink>}
+    >
+      {notice && step.kind === 'password' && <Alert tone="info">{notice}</Alert>}
 
-          {step.kind === 'password' && wscFirst && (
-            <div className="mt-8 space-y-5">
-              {error && <Alert tone="danger">{error}</Alert>}
-              <Button variant="primary" size="lg" loading={busy === 'wsc'} disabled={busy !== null} onClick={() => { setBusy('wsc'); clearSignedOut(); window.location.assign(wscStartUrl(from)); }} className="w-full">Sign in with WorkSuite Cloud</Button>
-              <button type="button" onClick={() => { setWscFirst(false); setError(null); }} className="text-sm text-slate-500 hover:text-slate-700 dark:text-slate-400">Use a password instead</button>
-              {customerButtons}
-            </div>
+      {step.kind === 'password' && wscFirst && (
+        <>
+          {error && <Alert tone="error">{error}</Alert>}
+          {staffButton(true)}
+          <button type="button" onClick={() => { setWscFirst(false); setError(null); }} className={`${linkCls} self-center text-[13.5px]`}>Use a password instead</button>
+          {customerButtons}
+        </>
+      )}
+
+      {step.kind === 'password' && !wscFirst && (
+        <>
+          <form onSubmit={submitPassword} className="flex flex-col gap-4" noValidate>
+            {error && <Alert tone="error">{error}</Alert>}
+            <Field id="login-email" label="Email address" type="email" autoComplete="username webauthn" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} error={fields.email} />
+            <PasswordField id="login-password" label="Password" autoComplete="current-password" value={password} onChange={setPassword} error={fields.password} />
+            <Button busy={busy === 'password'} disabled={busy !== null}>Sign in</Button>
+          </form>
+          {(wscEnabled || passkeysSupported()) && <Divider />}
+          {wscEnabled && staffButton(false)}
+          {passkeysSupported() && <PasskeyButton onClick={passkey} busy={busy === 'passkey'} />}
+          {customerButtons}
+        </>
+      )}
+
+      {step.kind === 'mfa' && (
+        <form onSubmit={submitCode} className="flex flex-col gap-4" noValidate>
+          {error && <Alert tone="error">{error}</Alert>}
+          {step.recovery ? (
+            <Field key="recovery" id="login-recovery" label="Recovery code" autoComplete="off" placeholder="xxxxx-xxxxx" required autoFocus value={code} onChange={(e) => setCode(e.target.value)} error={fields.code} />
+          ) : (
+            <Field key="totp" id="login-totp" label="Authentication code" inputMode="numeric" autoComplete="one-time-code" maxLength={7} required autoFocus value={code} onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ''))} error={fields.code} />
           )}
+          <Button busy={busy === 'code'}>Verify</Button>
+          <div className="flex justify-between text-[13.5px]">
+            <button type="button" onClick={back} className={linkCls}>Back</button>
+            <button type="button" onClick={() => { setStep({ ...step, recovery: !step.recovery }); setCode(''); setError(null); }} className={linkCls}>
+              {step.recovery ? 'Use authenticator code' : 'Use a recovery code'}
+            </button>
+          </div>
+        </form>
+      )}
 
-          {step.kind === 'password' && !wscFirst && (
-            <>
-              <form onSubmit={submitPassword} className="mt-8 space-y-5" noValidate>
-                {error && <Alert tone="danger">{error}</Alert>}
-                <Input label="Email address" type="email" autoComplete="username webauthn" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} error={fields.email} />
-                <Input
-                  label="Password"
-                  type={show ? 'text' : 'password'}
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  error={fields.password}
-                  trailing={
-                    <button type="button" onClick={() => setShow((s) => !s)} className="text-slate-400 hover:text-slate-600" aria-label={show ? 'Hide password' : 'Show password'}>
-                      {show ? <EyeSlashIcon className="size-5" /> : <EyeIcon className="size-5" />}
-                    </button>
-                  }
-                />
-                <Button type="submit" variant="primary" size="lg" loading={busy === 'password'} disabled={busy !== null} className="w-full">Sign in</Button>
-              </form>
-              {wscEnabled && (
-                <>
-                  <div className="my-6 flex items-center gap-3 text-xs text-slate-400">
-                    <span className="h-px flex-1 bg-slate-200 dark:bg-white/10" /> or <span className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
-                  </div>
-                  <Button size="lg" loading={busy === 'wsc'} disabled={busy !== null} onClick={() => { setBusy('wsc'); clearSignedOut(); window.location.assign(wscStartUrl(from)); }} className="w-full">Sign in with WorkSuite Cloud</Button>
-                </>
-              )}
-              {passkeysSupported() && (
-                <>
-                  {wscEnabled ? <div className="h-3" /> : (
-                    <div className="my-6 flex items-center gap-3 text-xs text-slate-400">
-                      <span className="h-px flex-1 bg-slate-200 dark:bg-white/10" /> or <span className="h-px flex-1 bg-slate-200 dark:bg-white/10" />
-                    </div>
-                  )}
-                  <Button size="lg" icon={FingerPrintIcon} loading={busy === 'passkey'} disabled={busy !== null} onClick={passkey} className="w-full">Sign in with a passkey</Button>
-                </>
-              )}
-              {customerButtons}
-            </>
-          )}
+      {step.kind === 'setup' && (
+        <form onSubmit={submitCode} className="flex flex-col gap-4" noValidate>
+          {error && <Alert tone="error">{error}</Alert>}
+          <TotpEnrol secret={step.secret} uri={step.uri} code={code} onCode={setCode} error={fields.code} />
+          <Button busy={busy === 'code'}>Turn on and continue</Button>
+          <button type="button" onClick={back} className={`${linkCls} self-start text-[13.5px]`}>Back</button>
+        </form>
+      )}
 
-          {step.kind === 'mfa' && (
-            <form onSubmit={submitCode} className="mt-8 space-y-5" noValidate>
-              {error && <Alert tone="danger">{error}</Alert>}
-              {step.recovery ? (
-                <Input key="recovery" label="Recovery code" autoComplete="off" placeholder="xxxxx-xxxxx" required autoFocus value={code} onChange={(e) => setCode(e.target.value)} error={fields.code} />
-              ) : (
-                <Input key="totp" label="Authentication code" inputMode="numeric" autoComplete="one-time-code" maxLength={7} required autoFocus value={code} onChange={(e) => setCode(e.target.value.replace(/[^\d ]/g, ''))} error={fields.code} />
-              )}
-              <Button type="submit" variant="primary" size="lg" loading={busy === 'code'} className="w-full">Verify</Button>
-              <div className="flex justify-between text-sm">
-                <button type="button" onClick={back} className="text-slate-500 hover:text-slate-700 dark:text-slate-400">Back</button>
-                <button type="button" onClick={() => { setStep({ ...step, recovery: !step.recovery }); setCode(''); setError(null); }} className="font-medium text-brand-600 hover:underline dark:text-blue-400">
-                  {step.recovery ? 'Use authenticator code' : 'Use a recovery code'}
-                </button>
-              </div>
-            </form>
-          )}
-
-          {step.kind === 'setup' && (
-            <form onSubmit={submitCode} className="mt-8 space-y-5" noValidate>
-              {error && <Alert tone="danger">{error}</Alert>}
-              <TotpEnrol secret={step.secret} uri={step.uri} code={code} onCode={setCode} error={fields.code} />
-              <Button type="submit" variant="primary" size="lg" loading={busy === 'code'} className="w-full">Turn on and continue</Button>
-              <button type="button" onClick={back} className="text-sm text-slate-500 hover:text-slate-700 dark:text-slate-400">Back</button>
-            </form>
-          )}
-
-          {step.kind === 'codes' && (
-            <div className="mt-8 space-y-5">
-              <RecoveryCodes codes={step.session.recovery_codes ?? []} />
-              <Button variant="primary" size="lg" className="w-full" onClick={() => { completeSession(step.session); navigate(from, { replace: true }); }}>I've saved them — continue</Button>
-            </div>
-          )}
-
-        </div>
-        <div className="m-1.5 flex items-center justify-between rounded-lg bg-gray-50 px-5 py-4 text-sm/5 ring-1 ring-black/5 dark:bg-white/5 dark:ring-white/10">
-          <span className="text-slate-500 dark:text-slate-400">© 2026 Livezen Technologies</span>
-          <RouterLink to="/" className="font-medium text-slate-900 hover:text-slate-700 dark:text-white">About AI Studio</RouterLink>
-        </div>
-        </div>
-      </div>
-    </main>
+      {step.kind === 'codes' && (
+        <>
+          <RecoveryCodes codes={step.session.recovery_codes ?? []} />
+          <Button type="button" onClick={() => { completeSession(step.session); navigate(from, { replace: true }); }}>I've saved them — continue</Button>
+        </>
+      )}
+    </AuthFrame>
   );
 }

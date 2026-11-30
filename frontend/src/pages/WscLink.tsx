@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link as RouterLink } from 'react-router-dom';
-import { GradientBackground } from '../site/ui';
 import { ApiError, get, post } from '../lib/api';
-import { Alert, Button, Input } from '../components/ui';
-import { Logo } from '../layout/Logo';
+import { Alert, Button, Field, PasswordField, linkCls } from '../auth-kit';
+import { AuthFrame, WORKSUITE_ID_LABEL, WorkSuiteMark } from './AuthFrame';
 import { customerStartUrl } from '../lib/customerSso';
 
 /** GET /api/auth/wsc/customer/link: the account a pending WorkSuite ID link points at. */
@@ -54,50 +53,39 @@ export default function WscLink() {
   };
 
   return (
-    <main className="min-h-full overflow-hidden bg-gray-50 font-[Switzer,_ui-sans-serif,_system-ui,_sans-serif] dark:bg-slate-950">
-      <GradientBackground />
-      <div className="isolate flex min-h-dvh items-center justify-center p-6 lg:p-8">
-        <div className="w-full max-w-md rounded-xl bg-white p-7 shadow-md ring-1 ring-black/5 sm:p-11 dark:bg-slate-900 dark:ring-white/10">
-          <RouterLink to="/" title="AI Studio home" className="inline-flex"><Logo /></RouterLink>
-          <h1 className="mt-8 text-base/6 font-medium text-slate-900 dark:text-white">Link your WorkSuite ID</h1>
-
-          {gone ? (
-            <div className="mt-6 space-y-5">
-              <Alert tone="danger">{gone}</Alert>
-              <Button variant="primary" size="lg" className="w-full" onClick={() => window.location.assign(customerStartUrl('/'))}>Continue with WorkSuite ID</Button>
-              <RouterLink to="/login" className="block text-sm text-slate-500 hover:text-slate-700 dark:text-slate-400">Back to sign in</RouterLink>
-            </div>
-          ) : !info ? (
-            <p className="mt-2 text-sm/6 text-slate-500 dark:text-slate-400">Loading…</p>
-          ) : (
-            <>
-              <p className="mt-2 text-sm/6 text-slate-500 dark:text-slate-400">
-                AI Studio already has an account for <span className="font-medium text-slate-700 dark:text-slate-200">{info.email}</span>.
-                Show it is yours once, and from then on you can continue with WorkSuite ID.
-              </p>
-              {error && <Alert tone="danger" className="mt-6">{error}</Alert>}
-              {sent && <Alert tone="success" className="mt-6">We sent a link to {info.email}. Open it within an hour. If you open it on another device, come back here and continue with WorkSuite ID.</Alert>}
-              {info.has_password && (
-                <form onSubmit={submit} className="mt-6 space-y-5" noValidate>
-                  <Input label="Your AI Studio password" type="password" autoComplete="current-password" required autoFocus value={password} onChange={(e) => setPassword(e.target.value)} />
-                  {info.needs_code && (
-                    <Input label="Authentication code (or a recovery code)" autoComplete="one-time-code" required value={code} onChange={(e) => setCode(e.target.value)} />
-                  )}
-                  <Button type="submit" variant="primary" size="lg" loading={busy === 'password'} disabled={busy !== null} className="w-full">Link and sign in</Button>
-                </form>
+    <AuthFrame
+      title="Link your WorkSuite ID"
+      sub={info && !gone ? <>AI Studio already has an account for <span className="font-semibold text-[var(--p-text)]">{info.email}</span>. Show it is yours once, and from then on you can continue with WorkSuite ID.</> : undefined}
+    >
+      {gone ? (
+        <>
+          <Alert tone="error">{gone}</Alert>
+          <Button type="button" onClick={() => window.location.assign(customerStartUrl('/'))}><WorkSuiteMark />{WORKSUITE_ID_LABEL}</Button>
+          <RouterLink to="/login" className={`${linkCls} self-start text-[13.5px]`}>Back to sign in</RouterLink>
+        </>
+      ) : !info ? (
+        <p className="text-[14px] text-[var(--p-muted)]" role="status">Loading…</p>
+      ) : (
+        <>
+          {error && <Alert tone="error">{error}</Alert>}
+          {sent && <Alert tone="ok">We sent a link to {info.email}. Open it within an hour. If you open it on another device, come back here and continue with WorkSuite ID.</Alert>}
+          {info.has_password && (
+            <form onSubmit={submit} className="flex flex-col gap-4" noValidate>
+              <PasswordField id="link-password" label="Your AI Studio password" autoComplete="current-password" autoFocus value={password} onChange={setPassword} />
+              {info.needs_code && (
+                <Field id="link-code" label="Authentication code (or a recovery code)" autoComplete="one-time-code" required value={code} onChange={(e) => setCode(e.target.value)} />
               )}
-              <div className={info.has_password ? 'mt-5 text-center text-sm' : 'mt-6'}>
-                {info.has_password ? (
-                  <button type="button" disabled={busy !== null} onClick={mail} className="font-medium text-brand-600 hover:underline dark:text-blue-400">Email me a link instead</button>
-                ) : (
-                  <Button variant="primary" size="lg" loading={busy === 'email'} disabled={busy !== null} onClick={mail} className="w-full">Email me a link</Button>
-                )}
-              </div>
-              <RouterLink to="/login" className="mt-6 block text-sm text-slate-500 hover:text-slate-700 dark:text-slate-400">Cancel</RouterLink>
-            </>
+              <Button busy={busy === 'password'} disabled={busy !== null}>Link and sign in</Button>
+            </form>
           )}
-        </div>
-      </div>
-    </main>
+          {info.has_password ? (
+            <button type="button" disabled={busy !== null} onClick={mail} className={`${linkCls} self-center text-[13.5px]`}>Email me a link instead</button>
+          ) : (
+            <Button type="button" busy={busy === 'email'} disabled={busy !== null} onClick={mail}>Email me a link</Button>
+          )}
+          <RouterLink to="/login" className={`${linkCls} self-start text-[13.5px]`}>Cancel</RouterLink>
+        </>
+      )}
+    </AuthFrame>
   );
 }

@@ -263,7 +263,7 @@ class AuthController extends BaseApiController
             return $this->failure(CustomerSsoService::REQUIRED_MESSAGE, 403);
         }
         if (! service('wscOidc')->refusesLocalSignIn($user)) return null;
-        return $this->failure('Sign in with WorkSuite Cloud. Password sign-in is turned off for this account.', 403);
+        return $this->failure('Continue with WorkSuite ID. Password sign-in is turned off for this account.', 403);
     }
 
     /** At most $perMinute attempts per minute for one bucket/subject (IP, email…). */
