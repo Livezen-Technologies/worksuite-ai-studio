@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
 import { ComputerDesktopIcon, MagnifyingGlassIcon, MoonIcon, SunIcon } from '@heroicons/react/24/outline';
@@ -93,9 +93,6 @@ function ThemeMenu() {
   );
 }
 
-/** Opens the ⌘K palette (phones, where the bar has no search field). */
-const openPalette = () => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'k', ctrlKey: true, bubbles: true }));
-
 export function AppShell() {
   const { user, can, signOut } = useAuth();
   const navigate = useNavigate();
@@ -106,6 +103,7 @@ export function AppShell() {
   const active = Math.max(0, sections.findIndex((s) => s.title === item?.section));
   const router = useMemo(() => ({ Link: RouterLink, navigate: (href: string) => navigate(href) }), [navigate]);
   const role = String(user?.role_label ?? user?.role ?? '') || undefined;
+  const [palette, setPalette] = useState(false);
 
   useEffect(() => {
     document.title = item ? `${item.label} · WorkSuite AI Studio` : 'WorkSuite AI Studio';
@@ -126,7 +124,7 @@ export function AppShell() {
         breadcrumbs={item && item.to !== '/' ? [item.section, item.label] : undefined}
         actions={
           <>
-            <button type="button" onClick={openPalette} aria-label="Search pages" className="rounded-full p-2 text-slate-300 hover:bg-white/10 hover:text-white md:hidden">
+            <button type="button" onClick={() => setPalette(true)} aria-label="Search pages" className="rounded-full p-2 text-slate-300 hover:bg-white/10 hover:text-white md:hidden">
               <MagnifyingGlassIcon aria-hidden className="size-5" />
             </button>
             {isStaff(user?.role) && <Launcher closeKey={pathname} />}
@@ -149,7 +147,7 @@ export function AppShell() {
         <div key={pathname} className="animate-fade-in">
           <Outlet />
         </div>
-        <CommandPalette pages={pages} />
+        <CommandPalette pages={pages} open={palette} onOpenChange={setPalette} />
       </ShellFrame>
     </ShellRouterProvider>
   );
