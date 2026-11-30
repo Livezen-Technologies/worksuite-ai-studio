@@ -194,7 +194,7 @@ class CustomerSsoService
         $email = strtolower(trim((string) ($claims['email'] ?? '')));
         if ($sub === '' || strlen($sub) > 191 || str_starts_with($sub, 'staff:')) {
             $this->audit('refused (staff_subject)', null, $email !== '' ? $email : null, 403);
-            throw new CustomerSsoException('staff_subject', 'This is a WorkSuite Cloud staff sign-in. Staff use "Sign in with WorkSuite Cloud".', 403);
+            throw new CustomerSsoException('staff_subject', 'This is a WorkSuite staff account. Staff use the staff "Continue with WorkSuite ID" button.', 403);
         }
         if ($email === '' || strlen($email) > 191 || ! filter_var($email, FILTER_VALIDATE_EMAIL) || ($claims['email_verified'] ?? null) !== true) {
             $this->audit('refused (email_unverified)', null, $email !== '' ? $email : null, 403);

@@ -45,8 +45,8 @@ class WscAuthController extends BaseApiController
     public function start()
     {
         $oidc = $this->oidc();
-        if (! $oidc->enabled()) return $this->toLogin(['wsc_error' => 'WorkSuite Cloud sign-in is not set up.']);
-        if (! $oidc->signInOffered()) return $this->toLogin(['wsc_error' => 'WorkSuite Cloud sign-in is turned off for AI Studio.']);
+        if (! $oidc->enabled()) return $this->toLogin(['wsc_error' => 'WorkSuite ID sign-in is not set up.']);
+        if (! $oidc->signInOffered()) return $this->toLogin(['wsc_error' => 'WorkSuite ID sign-in is turned off for AI Studio.']);
         if (! service('throttler')->check('auth-wsc-' . md5($this->request->getIPAddress()), 30, MINUTE)) {
             return $this->toLogin(['wsc_error' => 'Too many attempts. Wait a minute and try again.']);
         }
@@ -108,13 +108,13 @@ class WscAuthController extends BaseApiController
         $code = (string) $this->request->getGet('code');
         if ($code === '') return $this->toLogin(['wsc_error' => 'WorkSuite Cloud could not sign you in.']);
         $oidc = $this->oidc();
-        if (! $oidc->signInOffered()) return $this->toLogin(['wsc_error' => 'WorkSuite Cloud sign-in is turned off for AI Studio.']);
+        if (! $oidc->signInOffered()) return $this->toLogin(['wsc_error' => 'WorkSuite ID sign-in is turned off for AI Studio.']);
 
         // The issuer this flow started under (flows started before Phase B carry none: the configured one).
         // It must still be one we accept, so a flow from a dropped issuer can't finish after a change.
         $iss = rtrim((string) ($flow['iss'] ?? $oidc->issuer()), '/');
         if ($iss !== $oidc->issuer() && ! in_array($iss, $oidc->acceptedIssuers(), true)) {
-            return $this->toLogin(['wsc_error' => 'WorkSuite Cloud sign-in changed while you were signing in. Please try again.']);
+            return $this->toLogin(['wsc_error' => 'WorkSuite ID sign-in changed while you were signing in. Please try again.']);
         }
         try {
             $claims = $oidc->exchange($code, (string) $flow['verifier'], (string) $flow['nonce'], $iss);

@@ -712,7 +712,7 @@ final class WscSsoTest extends CIUnitTestCase
         $this->useOidc(['policy' => 'oneauth_required']);
         $res = $this->login();
         $res->assertStatus(403);
-        $this->assertSame('Sign in with WorkSuite Cloud. Password sign-in is turned off for this account.', json_decode($res->getJSON(), true)['message']);
+        $this->assertSame('Continue with WorkSuite ID. Password sign-in is turned off for this account.', json_decode($res->getJSON(), true)['message']);
         $this->login(null, 'wrong')->assertStatus(401); // a wrong password still says so
         // WorkSuite Cloud sign-in still works.
         [$state, $nonce] = $this->begin();

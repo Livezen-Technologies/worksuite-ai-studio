@@ -3,6 +3,19 @@
 All notable changes to WorkSuite AI Studio (formerly OllamaHub) are documented here. Each release is
 also published as a post on the public blog.
 
+## [1.45.0] — 2026-11-30 — Sign-in on the unified WorkSuite auth kit
+Unified login follow-up **F6** ([worksuite-cloud docs/UNIFIED-AUTH-AUDIT.md](https://github.com/Livezen-Technologies/worksuite-cloud/blob/main/docs/UNIFIED-AUTH-AUDIT.md)).
+The sign-in pages look like WorkSuite ID's own. Endpoints, fields and every policy are unchanged; no page is removed.
+- **The kit:** copied from worksuite-cloud `components/auth` (main 314806e, the same files as CloudPanel and Desk) into
+  `frontend/src/auth-kit`; its `tokens.css` is imported and scoped to `.ws-auth`, so the signed-in app is unchanged.
+- **`/login` and `/login/link`** share a new `AuthFrame`: the navy brand panel from `lg` up, the kit card, the legal
+  footer (Privacy · Terms · Security · Help) and a light/dark toggle wired to AI Studio's own theme (`aistudio.theme`).
+  Password, passkey, two-factor code, recovery code, first-time 2FA set-up and recovery codes all sit in it, with the
+  kit's fields (Show/Hide on passwords), buttons, passkey button and alerts.
+- **One wording:** the staff button now reads **"Continue with WorkSuite ID"** (was "Sign in with WorkSuite Cloud"),
+  like the customer button. When both are on, each has a line under it ("For WorkSuite staff." / "For AI Studio
+  customers."). The server's sign-in messages say "WorkSuite ID" too.
+
 ## [1.44.0] — 2026-11-30 — The shared WorkSuite admin layout
 The signed-in frame is now the one every WorkSuite admin uses (`@worksuite/admin-shell` v0.1.5, the Cloud Admin's
 layout). Same pages, routes and permissions; nothing changes on the server.
