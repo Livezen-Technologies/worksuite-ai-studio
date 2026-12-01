@@ -1,17 +1,15 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, MenuButton, MenuItem, MenuItems } from '@headlessui/react';
-import { ComputerDesktopIcon, MagnifyingGlassIcon, MoonIcon, SunIcon } from '@heroicons/react/24/outline';
+import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  AppLauncher, CommandPalette, JumpSearch, NotificationBell, ShellFrame, ShellRouterProvider, UserMenu, jumpPages,
+  AppLauncher, CommandPalette, JumpSearch, NotificationBell, ShellFrame, ShellRouterProvider, ThemeButton, UserProfileMenu, jumpPages, type ThemeAdapter,
   type ShellLinkProps, type ShellSection,
 } from '@worksuite/admin-shell';
 import { useAuth } from '../lib/auth';
-import { useTheme, type Theme } from '../lib/theme';
+import { useTheme } from '../lib/theme';
 import { get, post } from '../lib/api';
 import { ago } from '../lib/format';
-import { cx } from '../components/ui';
 import { NAV, findItem } from './nav';
 import { CURRENT_APP, FALLBACK_APPS, LAUNCHER_GROUPS, fetchLauncherApps, isStaff } from './launcher';
 
@@ -65,36 +63,16 @@ function Launcher({ closeKey }: { closeKey: string }) {
   return <AppLauncher apps={apps} selfId={CURRENT_APP} closeKey={closeKey} groups={LAUNCHER_GROUPS} />;
 }
 
-const themes: { value: Theme; label: string; icon: typeof SunIcon }[] = [
-  { value: 'light', label: 'Light', icon: SunIcon },
-  { value: 'dark', label: 'Dark', icon: MoonIcon },
-  { value: 'system', label: 'System', icon: ComputerDesktopIcon },
-];
-
-/** Light / Dark / System (AI Studio keeps "System", so this stays a menu rather than the package's two-way button). */
-function ThemeMenu() {
-  const { theme, setTheme } = useTheme();
-  const Current = themes.find((t) => t.value === theme)?.icon ?? ComputerDesktopIcon;
-  return (
-    <Menu as="div" className="relative">
-      <MenuButton className="rounded-full p-2 text-slate-300 hover:bg-white/10 hover:text-white" aria-label="Theme">
-        <Current aria-hidden className="size-5" />
-      </MenuButton>
-      <MenuItems transition anchor="bottom end" className="z-50 mt-2 w-36 rounded-md bg-white py-1 shadow-lg ring-1 ring-slate-900/5 transition data-closed:scale-95 data-closed:opacity-0 data-enter:duration-100 dark:bg-slate-800 dark:ring-white/10">
-        {themes.map((t) => (
-          <MenuItem key={t.value}>
-            <button type="button" onClick={() => setTheme(t.value)} className={cx('flex w-full items-center gap-2 px-3 py-2 text-sm data-focus:bg-slate-50 dark:data-focus:bg-white/5', theme === t.value ? 'font-semibold text-brand-600 dark:text-blue-400' : 'text-slate-700 dark:text-slate-200')}>
-              <t.icon aria-hidden className="size-4" /> {t.label}
-            </button>
-          </MenuItem>
-        ))}
-      </MenuItems>
-    </Menu>
-  );
-}
-
 export function AppShell() {
   const { user, can, signOut } = useAuth();
+  // One theme state for the bar's button and the profile menu's Appearance (light / dark / system).
+  const { theme, setTheme } = useTheme();
+  const themeAdapter = useMemo<ThemeAdapter>(() => ({
+    read: () => (theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'),
+    write: (t) => setTheme(t),
+    pref: () => theme,
+    setPref: (p) => setTheme(p),
+  }), [theme, setTheme]);
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const item = findItem(pathname);
@@ -129,16 +107,20 @@ export function AppShell() {
             </button>
             {isStaff(user?.role) && <Launcher closeKey={pathname} />}
             <Bell />
-            <ThemeMenu />
-            <UserMenu
+            <ThemeButton adapter={themeAdapter} />
+            {/* The shared profile menu (admin-shell 0.1.9). Account & Security is AI Studio's own page. */}
+            <UserProfileMenu
               name={user?.name ?? ''}
               email={user?.email}
               role={role}
+              presence="online"
               closeKey={pathname}
-              links={[
-                { href: '/account', label: 'Account security', icon: 'lock' },
-                ...(can('settings.view') ? [{ href: '/settings', label: 'Settings', icon: 'settings' }] : []),
-              ]}
+              items={{
+                security: { href: '/account' },
+                settings: { href: '/settings', allowed: can('settings.view') },
+                help: { href: 'https://developer.worksuitecloud.com/' },
+              }}
+              theme={themeAdapter}
               onSignOut={() => { signOut(); navigate('/login'); }}
             />
           </>

@@ -3,6 +3,17 @@
 All notable changes to WorkSuite AI Studio (formerly OllamaHub) are documented here. Each release is
 also published as a post on the public blog.
 
+## [1.48.0] — 2026-12-01 — The shared profile menu
+
+Owner spec, 2026-12-01: "Standardized user profile menu". `@worksuite/admin-shell` 0.1.8 → 0.1.9
+(`frontend/vendor/worksuite-admin-shell-0.1.9.tgz`).
+
+- The account menu is the shell's `UserProfileMenu`: name, email, the role pill; My Profile on the WorkSuite account;
+  Account & Security (AI Studio's own `/account`); Settings (with `settings.view`); Appearance light / dark / system;
+  Help & Support; Sign out (unchanged).
+- **One theme control:** AI Studio's own Light/Dark/System dropdown (`ThemeMenu`) is gone; the bar has the shell's
+  ThemeButton and the profile menu has Appearance, both on the same `useTheme` state (System stays available there).
+
 ## [1.47.0] — 2026-12-01 — Two-factor set-up with a QR code, a new key on demand, recovery codes confirmed
 
 Owner, 2026-12-01: "polish modainze oneauth login 2FA setup show QR" (a photo of AI Studio's /login "Set up
