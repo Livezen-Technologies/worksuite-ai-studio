@@ -18,8 +18,10 @@ use RuntimeException;
  *                                                   or { mfa_required, mfa_token }        (TOTP is on)
  *                                                   or { mfa_setup_required, mfa_token }  (2FA enforced, not set up)
  *   POST /api/auth/mfa      { mfa_token, code }    -> session (code = authenticator code or recovery code)
- *   POST /api/auth/mfa/setup          { mfa_token }                     -> { secret, uri, setup_token }
+ *   POST /api/auth/mfa/setup          { mfa_token }                     -> { secret, uri, setup_token, expires_in, period, server_time }
+ *                                                                          (each call is a new secret; the older one stops working)
  *   POST /api/auth/mfa/setup/confirm  { mfa_token, setup_token, code }  -> session + recovery_codes
+ *                                                                          (409 when the key was replaced or expired)
  *   POST /api/auth/passkey/options    -> { options, challenge_token }
  *   POST /api/auth/passkey  { challenge_token, credential }            -> session
  *   POST /api/auth/refresh  { refresh_token }      -> { access_token }
@@ -90,22 +92,24 @@ class AuthController extends BaseApiController
         return $this->session((int) $user['id'], 'Welcome back!');
     }
 
-    /** Enforced 2FA: start authenticator setup during sign-in. */
+    /**
+     * Enforced 2FA: start (or start over) authenticator setup during sign-in. Every call issues a NEW secret and
+     * kills the previous pending one ("Start over / get a new key"). The answer is no-store: the secret is shown
+     * only during set-up and never cached or logged.
+     */
     public function mfaSetup()
     {
-        $jwt     = new JwtService();
-        $payload = $jwt->decodeStep((string) ($this->input()['mfa_token'] ?? ''), 'mfa_setup');
+        $payload = (new JwtService())->decodeStep((string) ($this->input()['mfa_token'] ?? ''), 'mfa_setup');
         $user    = $payload ? (new UserModel())->findActive((int) $payload['sub']) : null;
         if (! $user) {
             return $this->failure('Your sign-in expired. Please start again.', 401);
         }
-        $totp   = new TotpService();
-        $secret = $totp->generateSecret();
-        return $this->ok([
-            'secret'      => $secret,
-            'uri'         => $totp->uri($secret, $user['email']),
-            'setup_token' => $jwt->generateStepToken('totp_setup', ['sub' => (int) $user['id'], 'secret' => $secret], 900),
-        ]);
+        if (! empty($user['totp_enabled_at'])) {
+            return $this->failure('Two-factor authentication is already on. Sign in again with your authenticator code.', 401);
+        }
+        // Each new key is a fresh secret: 10 per account per minute is plenty for "Start over".
+        if ($r = $this->limit('totp-setup', (string) $user['id'], 10)) return $r;
+        return $this->noStore($this->ok((new TotpService())->beginSetup((int) $user['id'], (string) $user['email'])));
     }
 
     public function mfaSetupConfirm()
@@ -124,14 +128,24 @@ class AuthController extends BaseApiController
         }
         if ($r = $this->localSignInRefused($user)) return $r;
 
-        $totp = new TotpService();
-        $step = $totp->verify((string) $setup['secret'], (string) ($in['code'] ?? ''));
-        if ($step === null) {
-            return $this->failure('That code is not valid. Check the time on your phone and try again.', 422, ['code' => 'Invalid code.']);
+        $totp   = new TotpService();
+        $secret = $totp->pendingSecret($setup, (int) $user['id']);
+        if ($secret === null) {
+            return $this->noStore($this->failure('This set-up key was replaced or has expired. Get a new key and scan it again.', 409, ['setup' => 'expired']));
         }
-        $codes = $totp->enable((int) $payload['sub'], (string) $setup['secret'], $step);
-        return $this->session((int) $payload['sub'], 'Two-factor authentication is on.', ['recovery_codes' => $codes]);
+        $step = $totp->verify($secret, (string) ($in['code'] ?? ''));
+        if ($step === null) {
+            return $this->noStore($this->failure(self::CLOCK_HINT, 422, ['code' => 'Invalid code.', 'server_time' => time()]));
+        }
+        $codes = $totp->enable((int) $user['id'], $secret, $step);
+        if ($codes === null) {
+            return $this->failure('Two-factor authentication is already on. Sign in again with your authenticator code.', 401);
+        }
+        return $this->noStore($this->session((int) $user['id'], 'Two-factor authentication is on.', ['recovery_codes' => $codes]));
     }
+
+    /** The wrong-code message during set-up: nearly always a phone clock that is off. */
+    public const CLOCK_HINT = 'That code did not match. Check that your phone sets its date and time automatically, then enter the newest code.';
 
     public function passkeyOptions()
     {
@@ -272,6 +286,12 @@ class AuthController extends BaseApiController
         return service('throttler')->check('auth-' . $bucket . '-' . md5($subject), $perMinute, MINUTE)
             ? null
             : $this->failure('Too many attempts. Wait a minute and try again.', 429);
+    }
+
+    /** Secrets and recovery codes must never sit in a browser or proxy cache. */
+    private function noStore($response)
+    {
+        return $response->setHeader('Cache-Control', 'no-store')->setHeader('Pragma', 'no-cache');
     }
 
     /** 5 code attempts per user per minute. */

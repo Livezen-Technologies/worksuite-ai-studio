@@ -13,6 +13,15 @@ class TotpService
 {
     private const ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
+    /** The issuer authenticator apps show above the account ("WorkSuite (you@example.com)"). */
+    public const ISSUER = 'WorkSuite';
+
+    /** How long a pending set-up (secret shown, not yet confirmed) lives, in seconds. */
+    public const SETUP_TTL = 900;
+
+    /** Codes accepted either side of now, in 30 s steps (RFC 6238 §5.2 resynchronisation window). */
+    public const WINDOW = 1;
+
     public function generateSecret(): string
     {
         $bytes = random_bytes(20);
@@ -27,8 +36,8 @@ class TotpService
         return $out;
     }
 
-    /** otpauth:// URI for authenticator apps (what a QR code would encode). */
-    public function uri(string $secret, string $account, string $issuer = 'WorkSuite AI Studio'): string
+    /** otpauth:// URI for authenticator apps (what the set-up QR code encodes). */
+    public function uri(string $secret, string $account, string $issuer = self::ISSUER): string
     {
         return 'otpauth://totp/' . rawurlencode($issuer . ':' . $account)
             . '?secret=' . $secret . '&issuer=' . rawurlencode($issuer) . '&algorithm=SHA1&digits=6&period=30';
@@ -45,7 +54,7 @@ class TotpService
             return null;
         }
         $now = intdiv(time(), 30);
-        for ($step = $now - 1; $step <= $now + 1; $step++) {
+        for ($step = $now - self::WINDOW; $step <= $now + self::WINDOW; $step++) {
             if (($lastStep === null || $step > $lastStep) && hash_equals($this->at($secret, $step), $code)) {
                 return $step;
             }
@@ -79,6 +88,56 @@ class TotpService
         return $out;
     }
 
+    /**
+     * Start (or restart) adding an authenticator for $userId: a new secret, and a setup token that carries it
+     * encrypted (never in the clear) with a nonce. Only the newest nonce per user is honoured, so starting again
+     * kills every earlier pending secret at once, including one somebody saw or photographed.
+     *
+     * @return array{secret: string, uri: string, setup_token: string, expires_in: int, period: int, server_time: int}
+     */
+    public function beginSetup(int $userId, string $email): array
+    {
+        $secret = $this->generateSecret();
+        $nonce  = bin2hex(random_bytes(16));
+        cache()->save(self::pendingKey($userId), $nonce, self::SETUP_TTL);
+        return [
+            'secret'      => $secret,
+            'uri'         => $this->uri($secret, $email),
+            'setup_token' => (new JwtService())->generateStepToken('totp_setup', ['sub' => $userId, 'n' => $nonce, 'sx' => $this->encrypt($secret)], self::SETUP_TTL),
+            'expires_in'  => self::SETUP_TTL,
+            'period'      => 30,
+            'server_time' => time(),
+        ];
+    }
+
+    /**
+     * The pending secret behind a decoded `totp_setup` token for $userId, or null when the token is for someone
+     * else, was replaced by a newer set-up ("Start over"), was already used, or predates the nonce (1.46.0 and
+     * earlier carried the secret in the clear and are refused: the person just starts again).
+     */
+    public function pendingSecret(?array $setup, int $userId): ?string
+    {
+        if (! $setup || (int) ($setup['sub'] ?? 0) !== $userId || ! is_string($setup['n'] ?? null)) {
+            return null;
+        }
+        $current = cache()->get(self::pendingKey($userId));
+        if (! is_string($current) || ! hash_equals($current, $setup['n'])) {
+            return null;
+        }
+        return $this->decrypt(is_string($setup['sx'] ?? null) ? $setup['sx'] : null);
+    }
+
+    /** Burn the pending set-up once it is confirmed, so its token cannot be replayed. */
+    public function endSetup(int $userId): void
+    {
+        cache()->delete(self::pendingKey($userId));
+    }
+
+    private static function pendingKey(int $userId): string
+    {
+        return 'totp-setup-' . $userId;
+    }
+
     public function encrypt(string $plain): string
     {
         $iv  = random_bytes(12);
@@ -101,14 +160,25 @@ class TotpService
         return hash('sha256', 'totp|' . JwtService::secret(), true);
     }
 
-    /** Turn TOTP on for a user (after they confirmed a code at $step); returns fresh recovery codes. */
-    public function enable(int $userId, string $secret, int $step): array
+    /**
+     * Turn TOTP on for a user (after they confirmed a code at $step); returns fresh recovery codes, or null when
+     * it is already on. The update only lands while it is off, so two confirms racing with one setup token (or a
+     * replayed one) turn it on once and hand out one set of recovery codes. Replacing an authenticator that is
+     * on goes through "Turn off" (password) first. The confirmed step is recorded, so the set-up code cannot
+     * be used again to sign in.
+     */
+    public function enable(int $userId, string $secret, int $step): ?array
     {
-        \Config\Database::connect()->table('users')->where('id', $userId)->update([
+        $db = \Config\Database::connect();
+        $db->table('users')->where('id', $userId)->where('totp_enabled_at', null)->update([
             'totp_secret'     => $this->encrypt($secret),
             'totp_enabled_at' => date('Y-m-d H:i:s'),
             'totp_last_step'  => $step,
         ]);
+        $this->endSetup($userId);
+        if ($db->affectedRows() < 1) {
+            return null;
+        }
         return $this->newRecoveryCodes($userId);
     }
 
