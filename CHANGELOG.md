@@ -3,6 +3,39 @@
 All notable changes to WorkSuite AI Studio (formerly OllamaHub) are documented here. Each release is
 also published as a post on the public blog.
 
+## [1.47.0] — 2026-12-01 — Two-factor set-up with a QR code, a new key on demand, recovery codes confirmed
+
+Owner, 2026-12-01: "polish modainze oneauth login 2FA setup show QR" (a photo of AI Studio's /login "Set up
+two-factor authentication": no QR code, plain steps, the key as text).
+
+- **QR code.** The enforced set-up at sign-in and Account → Security draw the `otpauth://` URI as a QR code in the
+  browser (`qrcode-generator` 1.4.4, the same pinned library as worksuite-cloud). The secret never goes to a QR service.
+  Apps now show the entry as **WorkSuite (you@example.com)** (issuer was "WorkSuite AI Studio"; entries already added
+  keep their old name and keep working).
+- **The set-up page** (`/login`, on the auth kit): a three-step guide (install an app with a row of recommended apps,
+  scan, enter the code); "Open in authenticator app" (the deep link, for phones); the key behind "Can’t scan? Enter
+  the key instead", in groups of four with Copy; six code boxes (`one-time-code`, numeric, paste) that send the code
+  as soon as six digits are in; a ring counting down the 30 s window on the server's clock. Light/dark, 360 px up,
+  44 px targets, errors as alerts.
+- **Wrong code:** the message says to let the phone set its date and time automatically (where that is on iPhone and
+  Android) and shows the server's time to compare; the boxes clear and take the cursor back.
+- **Start over · get a new key.** Every set-up start issues a NEW secret, and only the newest one can be confirmed: an
+  older key (a screenshot, a photo) stops working at once (409 "This set-up key was replaced or has expired", with a
+  "Get a new key" button). The pending secret now travels in the setup token encrypted (AES-256-GCM, as stored
+  secrets are) with a per-user nonce held 15 minutes in the cache; before, the token carried it in the clear. Set-up
+  tokens issued by 1.46.0 are refused; the person just gets a new key.
+- **Recovery codes** after turning it on: copy, download, and "I saved these codes somewhere safe" before Continue.
+- **Replay:** a set-up confirm turns 2FA on once (the update only lands while it is off); a second confirm with the
+  same token is refused and no second set of recovery codes is made. The confirmed step is recorded, so the set-up
+  code cannot be used again to sign in. Account → Security refuses a new set-up while 2FA is on (409; turn it off
+  with the password first) instead of quietly replacing the authenticator.
+- **Window:** unchanged, ±1 step (30 s either side), now a named constant `TotpService::WINDOW`.
+- **Limits:** set-up starts 10 per account per minute (sign-in and Account); Account → Security code checks 5 per
+  minute (sign-in already had it). Set-up and recovery-code answers send `Cache-Control: no-store` explicitly.
+- Tests: `tests/feature/TotpSetupTest.php` (URI, encrypted token, ±1 window, replay, start over, old tokens, limits,
+  no secret in logs or the audit trail), `frontend/src/components/TotpSetup.test.tsx`,
+  `frontend/src/pages/totpSetupLogin.test.tsx`.
+
 ## [1.46.0] — 2026-12-01 — admin-shell 0.1.8: shared launcher and sections; Mac builds work again
 
 Owner, 2026-12-01: "do the per-app header updates" (launcher decision D2).

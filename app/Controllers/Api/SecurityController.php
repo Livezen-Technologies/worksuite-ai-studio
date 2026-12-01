@@ -13,7 +13,7 @@ use RuntimeException;
  * The signed-in user's own sign-in methods (Account → Security). Every route needs a Bearer token.
  *
  *   GET    /api/account/security                     -> { two_factor_enabled, two_factor_required, recovery_codes_left, passkeys[] }
- *   POST   /api/account/security/totp/setup          -> { secret, uri, setup_token }
+ *   POST   /api/account/security/totp/setup          -> { secret, uri, setup_token, expires_in, period, server_time } (new secret each call)
  *   POST   /api/account/security/totp/enable         { setup_token, code } -> { recovery_codes }
  *   POST   /api/account/security/totp/disable        { password }
  *   POST   /api/account/security/recovery-codes      { password } -> { recovery_codes }
@@ -47,31 +47,40 @@ class SecurityController extends BaseApiController
         ]);
     }
 
+    /** A new secret every call; the previous pending one stops working. no-store: the secret is never cached. */
     public function totpSetup()
     {
-        $user   = (new UserModel())->find($this->userId());
-        $totp   = new TotpService();
-        $secret = $totp->generateSecret();
-        return $this->ok([
-            'secret'      => $secret,
-            'uri'         => $totp->uri($secret, $user['email']),
-            'setup_token' => (new JwtService())->generateStepToken('totp_setup', ['sub' => $this->userId(), 'secret' => $secret], 900),
-        ]);
+        $user = (new UserModel())->find($this->userId());
+        if (! $user) return $this->failure('User not found.', 404);
+        if (! empty($user['totp_enabled_at'])) {
+            return $this->failure('Two-factor authentication is already on. Turn it off first to use a new phone.', 409);
+        }
+        if (! service('throttler')->check('totp-setup-' . $this->userId(), 10, MINUTE)) {
+            return $this->failure('Too many attempts. Wait a minute and try again.', 429);
+        }
+        return $this->noStore($this->ok((new TotpService())->beginSetup($this->userId(), (string) $user['email'])));
     }
 
     public function totpEnable()
     {
-        $in    = $this->input();
-        $setup = (new JwtService())->decodeStep((string) ($in['setup_token'] ?? ''), 'totp_setup');
-        if (! $setup || (int) $setup['sub'] !== $this->userId()) {
-            return $this->failure('Setup expired. Start again.', 422);
+        if (! service('throttler')->check('totp-enable-' . $this->userId(), 5, MINUTE)) {
+            return $this->failure('Too many attempts. Wait a minute and try again.', 429);
         }
-        $totp = new TotpService();
-        $step = $totp->verify((string) $setup['secret'], (string) ($in['code'] ?? ''));
+        $in     = $this->input();
+        $totp   = new TotpService();
+        $secret = $totp->pendingSecret((new JwtService())->decodeStep((string) ($in['setup_token'] ?? ''), 'totp_setup'), $this->userId());
+        if ($secret === null) {
+            return $this->noStore($this->failure('This set-up key was replaced or has expired. Start again.', 422, ['setup' => 'expired']));
+        }
+        $step = $totp->verify($secret, (string) ($in['code'] ?? ''));
         if ($step === null) {
-            return $this->failure('That code is not valid. Check the time on your phone and try again.', 422, ['code' => 'Invalid code.']);
+            return $this->noStore($this->failure(AuthController::CLOCK_HINT, 422, ['code' => 'Invalid code.', 'server_time' => time()]));
         }
-        return $this->ok(['recovery_codes' => $totp->enable($this->userId(), (string) $setup['secret'], $step)], 'Two-factor authentication is on.');
+        $codes = $totp->enable($this->userId(), $secret, $step);
+        if ($codes === null) {
+            return $this->failure('Two-factor authentication is already on.', 409);
+        }
+        return $this->noStore($this->ok(['recovery_codes' => $codes], 'Two-factor authentication is on.'));
     }
 
     public function totpDisable()
@@ -92,7 +101,7 @@ class SecurityController extends BaseApiController
         if (empty($user['totp_enabled_at'])) {
             return $this->failure('Turn on two-factor authentication first.', 422);
         }
-        return $this->ok(['recovery_codes' => (new TotpService())->newRecoveryCodes($this->userId())], 'New recovery codes created.');
+        return $this->noStore($this->ok(['recovery_codes' => (new TotpService())->newRecoveryCodes($this->userId())], 'New recovery codes created.'));
     }
 
     public function passkeyOptions()
@@ -216,5 +225,11 @@ class SecurityController extends BaseApiController
             return $this->failure('Your password is not correct.', 422, ['password' => 'Incorrect password.']);
         }
         return null;
+    }
+
+    /** Secrets and recovery codes must never sit in a browser or proxy cache. */
+    private function noStore($response)
+    {
+        return $response->setHeader('Cache-Control', 'no-store')->setHeader('Pragma', 'no-cache');
     }
 }
