@@ -12,9 +12,12 @@ describe('launcher feed (shared reader)', () => {
     ] })));
     expect(apps.map((a) => a.id)).toEqual(['a', 'c', 'aistudio']);
     expect(apps[1]?.icon).toBeUndefined();
+    // admin-shell 0.1.8: a known tile always gets its embedded icon.
+    expect(apps[2]?.icon).toMatch(/^data:image\/svg\+xml/);
   });
   it('falls back to the 12 built-in tiles on errors and non-200', async () => {
     expect(FALLBACK_APPS).toHaveLength(12);
+    for (const a of FALLBACK_APPS) expect(a.icon, a.id).toMatch(/^data:image\/svg\+xml/);
     expect((await fetchLauncherApps(vi.fn().mockRejectedValue(new Error('offline')))).length).toBe(12);
     expect((await fetchLauncherApps(vi.fn().mockResolvedValue(new Response('', { status: 503 })))).length).toBe(12);
   });

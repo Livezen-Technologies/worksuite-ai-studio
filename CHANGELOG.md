@@ -3,12 +3,13 @@
 All notable changes to WorkSuite AI Studio (formerly OllamaHub) are documented here. Each release is
 also published as a post on the public blog.
 
-## [1.46.0] — 2026-12-01 — admin-shell 0.1.7: shared launcher and sections; Mac builds work again
+## [1.46.0] — 2026-12-01 — admin-shell 0.1.8: shared launcher and sections; Mac builds work again
 
 Owner, 2026-12-01: "do the per-app header updates" (launcher decision D2).
 
-- The vendored `@worksuite/admin-shell` goes 0.1.5 → 0.1.7 (`frontend/vendor/worksuite-admin-shell-0.1.7.tgz`, tag
-  v0.1.7 fb4d42c).
+- The vendored `@worksuite/admin-shell` goes 0.1.5 → 0.1.8 (`frontend/vendor/worksuite-admin-shell-0.1.8.tgz`):
+  embedded launcher icons (the same tinted icons as the Cloud Admin under any CSP), one icon style (Heroicons
+  outline, stroke 1.5) and the shared rail metrics.
 - `frontend/src/layout/launcher.ts` uses the shell's `fetchLauncherApps` / `parseLauncherFeed`: its own feed URL,
   parser and 6-tile fallback are gone; the fallback is the shared 12 tiles. The launcher shows "Staff tools" /
   "Products" (AI Studio under Products).
