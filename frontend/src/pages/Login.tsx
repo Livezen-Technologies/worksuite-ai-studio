@@ -5,7 +5,8 @@ import { Link as RouterLink, Navigate, useLocation, useNavigate, useSearchParams
 import { useAuth, type Session } from '../lib/auth';
 import { ApiError, get, post } from '../lib/api';
 import { passkeysSupported } from '../lib/webauthn';
-import { RecoveryCodes, TotpEnrol } from '../components/security';
+import { RecoveryCodesPanel, TotpSetup, type TotpSetupError } from '../components/TotpSetup';
+import { clockOffset } from '../lib/totp';
 import { Alert, Button, Divider, Field, PasskeyButton, PasswordField, linkCls } from '../auth-kit';
 import { AuthFrame, WORKSUITE_ID_LABEL, WorkSuiteMark } from './AuthFrame';
 
@@ -13,10 +14,12 @@ import { AuthFrame, WORKSUITE_ID_LABEL, WorkSuiteMark } from './AuthFrame';
 type Step =
   | { kind: 'password' }
   | { kind: 'mfa'; mfaToken: string; recovery: boolean }
-  | { kind: 'setup'; mfaToken: string; secret: string; uri: string; setupToken: string }
+  | { kind: 'setup'; mfaToken: string; secret: string; uri: string; setupToken: string; offsetMs: number; renewed: boolean }
   | { kind: 'codes'; session: Session };
 
-type Busy = 'password' | 'passkey' | 'code' | 'wsc' | null;
+type Busy = 'password' | 'passkey' | 'code' | 'wsc' | 'newkey' | null;
+
+type SetupAnswer = { secret: string; uri: string; setup_token: string; server_time?: number };
 
 /** Where the staff "Continue with WorkSuite ID" starts (a full-page redirect through the API). */
 export function wscStartUrl(from: string, silent = false): string {
@@ -25,6 +28,11 @@ export function wscStartUrl(from: string, silent = false): string {
   if (silent) q.set('silent', '1');
   const s = q.toString();
   return `/api/auth/wsc/start${s ? `?${s}` : ''}`;
+}
+
+/** The set-up step from an /auth/mfa/setup answer. */
+function toSetup(mfaToken: string, d: SetupAnswer, renewed: boolean): Extract<Step, { kind: 'setup' }> {
+  return { kind: 'setup', mfaToken, secret: d.secret, uri: d.uri, setupToken: d.setup_token, offsetMs: clockOffset(d.server_time), renewed };
 }
 
 export default function Login() {
@@ -47,6 +55,7 @@ export default function Login() {
   const [busy, setBusy] = useState<Busy>(null);
   const [error, setError] = useState<string | null>(null);
   const [fields, setFields] = useState<Record<string, string>>({});
+  const [setupError, setSetupError] = useState<TotpSetupError>(null);
   const from = (location.state as { from?: string } | null)?.from ?? params.get('from') ?? '/';
 
   // WorkSuite Cloud staff sign-in: show the button only when the server has it configured,
@@ -82,11 +91,19 @@ export default function Login() {
   if (user) return <Navigate to={from} replace />;
 
   const run = async (which: Exclude<Busy, null>, fn: () => Promise<void>) => {
-    setBusy(which); setError(null); setFields({});
+    setBusy(which); setError(null); setFields({}); setSetupError(null);
     try {
       await fn();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Sign-in failed.');
+      if (step.kind === 'setup') {
+        setCode('');
+        const d = err instanceof ApiError ? err.fields : {};
+        const kind = d.setup === 'expired' ? 'expired' : d.code ? 'code' : 'other';
+        setSetupError({ message: err instanceof Error ? err.message : 'Could not turn it on.', kind });
+        // The server's clock came back with a wrong code: recentre the countdown and the "our time" line on it.
+        if (d.server_time) setStep((s) => (s.kind === 'setup' ? { ...s, offsetMs: clockOffset(d.server_time) } : s));
+      }
       if (err instanceof ApiError) {
         setFields(err.fields);
         // An expired 2FA step token sends them back to the password form.
@@ -105,10 +122,7 @@ export default function Login() {
       setCode('');
       if (r.step === 'done') navigate(from, { replace: true });
       else if (r.step === 'mfa') setStep({ kind: 'mfa', mfaToken: r.mfaToken, recovery: false });
-      else {
-        const d = await post<{ secret: string; uri: string; setup_token: string }>('/auth/mfa/setup', { mfa_token: r.mfaToken });
-        setStep({ kind: 'setup', mfaToken: r.mfaToken, secret: d.secret, uri: d.uri, setupToken: d.setup_token });
-      }
+      else setStep(toSetup(r.mfaToken, await post<SetupAnswer>('/auth/mfa/setup', { mfa_token: r.mfaToken }), false));
     });
   };
 
@@ -118,10 +132,25 @@ export default function Login() {
       if (step.kind === 'mfa') {
         completeSession(await post<Session>('/auth/mfa', { mfa_token: step.mfaToken, code }));
         navigate(from, { replace: true });
-      } else if (step.kind === 'setup') {
-        setStep({ kind: 'codes', session: await post<Session>('/auth/mfa/setup/confirm', { mfa_token: step.mfaToken, setup_token: step.setupToken, code }) });
       }
     });
+  };
+
+  /** Turn on with a code (the six boxes send it themselves once full). */
+  const confirmSetup = (value: string) => {
+    if (step.kind !== 'setup' || busy !== null) return;
+    const s = step;
+    run('code', async () => {
+      setStep({ kind: 'codes', session: await post<Session>('/auth/mfa/setup/confirm', { mfa_token: s.mfaToken, setup_token: s.setupToken, code: value }) });
+    });
+  };
+
+  /** "Start over · get a new key": a fresh secret; the server stops honouring the old one. */
+  const newKey = () => {
+    if (step.kind !== 'setup' || busy !== null) return;
+    const s = step;
+    setCode('');
+    run('newkey', async () => setStep(toSetup(s.mfaToken, await post<SetupAnswer>('/auth/mfa/setup', { mfa_token: s.mfaToken }), true)));
   };
 
   const continueWithWorkSuiteId = (signup: boolean) => { setBusy('wsc'); window.location.assign(customerStartUrl(from, signup)); };
@@ -152,7 +181,7 @@ export default function Login() {
   );
 
   const passkey = () => run('passkey', async () => { await signInWithPasskey(); clearSignedOut(); navigate(from, { replace: true }); });
-  const back = () => { setStep({ kind: 'password' }); setCode(''); setError(null); setFields({}); };
+  const back = () => { setStep({ kind: 'password' }); setCode(''); setError(null); setFields({}); setSetupError(null); };
 
   const heading = {
     password: 'Sign in to AI Studio',
@@ -163,7 +192,7 @@ export default function Login() {
   const sub = {
     password: 'Manage your models, nodes, gateway and teams.',
     mfa: step.kind === 'mfa' && step.recovery ? 'Enter one of your recovery codes.' : 'Enter the 6-digit code from your authenticator app.',
-    setup: 'Your administrator requires a second step when you sign in.',
+    setup: 'Your administrator requires a second step when you sign in. It takes about a minute.',
     codes: 'Two-factor authentication is on.',
   }[step.kind];
 
@@ -218,19 +247,29 @@ export default function Login() {
       )}
 
       {step.kind === 'setup' && (
-        <form onSubmit={submitCode} className="flex flex-col gap-4" noValidate>
-          {error && <Alert tone="error">{error}</Alert>}
-          <TotpEnrol secret={step.secret} uri={step.uri} code={code} onCode={setCode} error={fields.code} />
-          <Button busy={busy === 'code'}>Turn on and continue</Button>
-          <button type="button" onClick={back} className={`${linkCls} self-start text-[13.5px]`}>Back</button>
-        </form>
+        <TotpSetup
+          key={step.setupToken}
+          secret={step.secret}
+          uri={step.uri}
+          account={email.trim()}
+          offsetMs={step.offsetMs}
+          code={code}
+          onCode={(v) => { setCode(v); if (setupError?.kind === 'code') setSetupError(null); }}
+          onSubmit={confirmSetup}
+          onRestart={newKey}
+          onBack={back}
+          busy={busy === 'code'}
+          restarting={busy === 'newkey'}
+          error={setupError ?? (error ? { message: error, kind: 'other' } : null)}
+          renewed={step.renewed}
+        />
       )}
 
       {step.kind === 'codes' && (
-        <>
-          <RecoveryCodes codes={step.session.recovery_codes ?? []} />
-          <Button type="button" onClick={() => { completeSession(step.session); navigate(from, { replace: true }); }}>I've saved them — continue</Button>
-        </>
+        <RecoveryCodesPanel
+          codes={step.session.recovery_codes ?? []}
+          onContinue={() => { completeSession(step.session); navigate(from, { replace: true }); }}
+        />
       )}
     </AuthFrame>
   );
