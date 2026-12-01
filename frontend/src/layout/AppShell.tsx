@@ -13,7 +13,7 @@ import { get, post } from '../lib/api';
 import { ago } from '../lib/format';
 import { cx } from '../components/ui';
 import { NAV, findItem } from './nav';
-import { CURRENT_APP, FALLBACK_APPS, fetchLauncherApps, isStaff } from './launcher';
+import { CURRENT_APP, FALLBACK_APPS, LAUNCHER_GROUPS, fetchLauncherApps, isStaff } from './launcher';
 
 /**
  * The signed-in frame: the shared WorkSuite admin layout (@worksuite/admin-shell). NAV (nav.ts) is the rail and
@@ -62,7 +62,7 @@ function Bell() {
 /** WorkSuite Cloud 9-dot launcher: the staff apps, for AI Studio admins (feed with a built-in fallback). */
 function Launcher({ closeKey }: { closeKey: string }) {
   const { data: apps = FALLBACK_APPS } = useQuery({ queryKey: ['wsc-launcher'], queryFn: () => fetchLauncherApps(), staleTime: 5 * 60_000 });
-  return <AppLauncher apps={apps} selfId={CURRENT_APP} closeKey={closeKey} />;
+  return <AppLauncher apps={apps} selfId={CURRENT_APP} closeKey={closeKey} groups={LAUNCHER_GROUPS} />;
 }
 
 const themes: { value: Theme; label: string; icon: typeof SunIcon }[] = [
