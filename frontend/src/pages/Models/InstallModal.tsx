@@ -4,7 +4,7 @@ import { Alert, Badge, Button, Input, Meter, Modal, SearchInput, Segmented, Sele
 import { streamNdjson } from '../../lib/api';
 import { bytes } from '../../lib/format';
 import type { Server } from '../Servers/shared';
-import { CATALOGUE, CATEGORIES, isInstalled } from './catalogue';
+import { CATALOGUE, CATEGORIES, isInstalled } from './catalogueData';
 
 interface Progress { status?: string; total?: number; completed?: number; error?: string; done?: boolean }
 
