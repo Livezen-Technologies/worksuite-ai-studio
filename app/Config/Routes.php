@@ -218,6 +218,7 @@ $routes->group('api', ['namespace' => 'App\Controllers\Api', 'filter' => 'jwt'],
     $routes->get('datasets/(:num)/export', 'DatasetsController::export/$1');
     $routes->delete('datasets/(:num)', 'DatasetsController::delete/$1');
     $routes->delete('datasets/items/(:num)', 'DatasetsController::deleteItem/$1');
+    $routes->get('datasets/items/(:num)/audio', 'DatasetsController::audio/$1');
 
     $routes->get('training', 'TrainingController::index');
     $routes->post('training', 'TrainingController::create');

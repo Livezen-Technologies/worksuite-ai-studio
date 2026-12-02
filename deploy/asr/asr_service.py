@@ -10,6 +10,9 @@ Internal only (127.0.0.1). AI Studio's PHP API forwards uploads here.
        numerals=0 keeps spoken numbers as words (default: digits, "දහයක්" → "10ක්", see numfix.py).
        Silence is skipped (VAD) and punctuation-only lines are dropped in both modes.
   GET  /health
+  GET  /clip?file=<path under CLIP_ROOT>&row=<n>
+       the audio bytes of one row of a SinhaSpeech parquet file (column `audio`, {bytes, path}), so the dataset
+       screen can play it. Only files under CLIP_ROOT (/srv/sinhala-data/raw) are read.
 """
 import json, os, subprocess, tempfile, threading, time
 import numpy as np
@@ -167,6 +170,48 @@ _active = [0]
 _active_lock = threading.Lock()
 
 
+CLIP_ROOT = os.path.realpath(os.environ.get('CLIP_ROOT', '/srv/sinhala-data/raw'))
+_clip_lock = threading.Lock()
+_clip_cache = {}  # (path, row group) -> list of audio cells; the last few groups, so stepping through rows is quick
+
+
+def clip_bytes(path, row):
+    """(bytes, original file name) of one row's audio. Reads only the row group that holds the row."""
+    import pyarrow.parquet as pq
+    with _clip_lock:
+        pf = pq.ParquetFile(path)
+        if row >= pf.metadata.num_rows:
+            raise IndexError(row)
+        start = 0
+        for g in range(pf.metadata.num_row_groups):
+            n = pf.metadata.row_group(g).num_rows
+            if row < start + n:
+                break
+            start += n
+        key = (path, g)
+        cells = _clip_cache.get(key)
+        if cells is None:
+            cells = pf.read_row_group(g, columns=['audio']).column('audio').to_pylist()
+            if len(_clip_cache) >= 4:
+                _clip_cache.pop(next(iter(_clip_cache)))
+            _clip_cache[key] = cells
+    cell = cells[row - start]
+    if isinstance(cell, dict):
+        return cell.get('bytes') or b'', cell.get('path') or ''
+    return (cell or b''), ''
+
+
+def clip_type(data, name=''):
+    head = data[:12]
+    if head[:4] == b'RIFF' and head[8:12] == b'WAVE': return 'audio/wav'
+    if head[:4] == b'fLaC': return 'audio/flac'
+    if head[:4] == b'OggS': return 'audio/ogg'
+    if head[:3] == b'ID3' or head[:2] in (b'\xff\xfb', b'\xff\xf3', b'\xff\xf2'): return 'audio/mpeg'
+    if head[4:8] == b'ftyp': return 'audio/mp4'
+    ext = os.path.splitext(name)[1].lower()
+    return {'.wav': 'audio/wav', '.flac': 'audio/flac', '.mp3': 'audio/mpeg', '.ogg': 'audio/ogg', '.m4a': 'audio/mp4'}.get(ext, 'application/octet-stream')
+
+
 class Handler(BaseHTTPRequestHandler):
     def _send(self, code, body):
         data = json.dumps(body, ensure_ascii=False).encode()
@@ -176,10 +221,40 @@ class Handler(BaseHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):  # the browser gave up waiting; nothing to deliver
             pass
 
+    def _clip(self, u):
+        q = parse_qs(u.query)
+        file, row = (q.get('file') or [''])[0], (q.get('row') or [''])[0]
+        path = os.path.realpath(os.path.join(CLIP_ROOT, file))
+        if not file or not row.isdigit() or not path.startswith(CLIP_ROOT + os.sep) or not path.endswith('.parquet'):
+            return self._send(400, {'error': 'Name a parquet file under the data folder and a row number.'})
+        if not os.path.isfile(path):
+            return self._send(404, {'error': 'That parquet file is not on this server.'})
+        try:
+            data, name = clip_bytes(path, int(row))
+        except ImportError:
+            return self._send(503, {'error': 'pyarrow is not installed in the speech service environment.'})
+        except IndexError:
+            return self._send(404, {'error': 'That row is not in the file.'})
+        except Exception as e:
+            return self._send(500, {'error': f'{type(e).__name__}: {e}'})
+        if not data:
+            return self._send(404, {'error': 'That row has no audio.'})
+        self.send_response(200)
+        self.send_header('Content-Type', clip_type(data, name))
+        self.send_header('Content-Length', str(len(data)))
+        self.send_header('Cache-Control', 'private, max-age=3600')
+        self.end_headers()
+        try:
+            self.wfile.write(data)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
     def log_message(self, *a):  # quiet
         pass
 
     def do_GET(self):
+        if urlparse(self.path).path == '/clip':
+            return self._clip(urlparse(self.path))
         if urlparse(self.path).path == '/health':
             return self._send(200, {'ok': True, 'model': MODEL_NAME, 'busy': _active[0] >= PARALLEL, 'active': _active[0], 'parallel': PARALLEL, 'mixed': multi is not None, 'models': catalog(), 'device': DEVICE})
         self._send(404, {'error': 'not found'})

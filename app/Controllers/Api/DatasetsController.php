@@ -18,6 +18,7 @@ use App\Services\DatasetService;
  *   GET    /api/datasets/{id}/export     download Alpaca JSONL
  *   DELETE /api/datasets/{id}            delete dataset (+items)
  *   DELETE /api/datasets/items/{itemId}  delete one row
+ *   GET    /api/datasets/items/{itemId}/audio  the row's recording (speech datasets), to play on the dataset screen
  */
 class DatasetsController extends BaseApiController
 {
@@ -200,5 +201,51 @@ class DatasetsController extends BaseApiController
         $this->items()->delete((int) $itemId);
         (new DatasetService())->recount((int) $item['dataset_id']);
         return $this->ok(null, 'Row deleted.');
+    }
+
+    /**
+     * The recording behind a speech row, for the ▶ button on the dataset screen.
+     *   audio:custom/<dataset>/<file>                  an uploaded recording (SpeechDatasetService::ROOT)
+     *   audio:sinhaspeech/<version>/<split>.parquet#<n> row n of a SinhaSpeech parquet file, read by the speech
+     *                                                  service (GET /clip), which holds pyarrow
+     */
+    public function audio($itemId = null)
+    {
+        if ($r = $this->requirePermission('models.view')) return $r;
+        $item = $this->items()->find((int) $itemId);
+        if (! $item) return $this->failure('Row not found.', 404);
+        $instr = trim((string) $item['instruction']);
+
+        if ($path = \App\Services\SpeechDatasetService::audioPath($instr)) {
+            $real = realpath($path);
+            $root = realpath(\App\Services\SpeechDatasetService::ROOT);
+            if ($real === false || $root === false || ! str_starts_with($real, $root . DIRECTORY_SEPARATOR) || ! is_file($real)) {
+                return $this->failure('The recording is not on this server any more.', 404);
+            }
+            $type = (new \CodeIgniter\Files\File($real))->getMimeType() ?: 'application/octet-stream';
+            return $this->response->setHeader('Content-Type', $type)
+                ->setHeader('Cache-Control', 'private, max-age=3600')
+                ->setBody((string) file_get_contents($real));
+        }
+
+        if (preg_match('#^audio:sinhaspeech/([A-Za-z0-9_.-]+)/([A-Za-z0-9_-]+)\.parquet\#(\d+)$#', $instr, $m)) {
+            $file = "sinhaspeech_asr/hf/data/{$m[1]}/{$m[2]}.parquet";
+            $ch = curl_init(\App\Services\SpeechService::serviceUrl() . '/clip?' . http_build_query(['file' => $file, 'row' => $m[3]]));
+            curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60, CURLOPT_CONNECTTIMEOUT => 3]);
+            $body = curl_exec($ch);
+            $code = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+            $type = (string) curl_getinfo($ch, CURLINFO_CONTENT_TYPE);
+            curl_close($ch);
+            if ($body === false || $code === 0) return $this->failure('The speech service is not answering, so the recording cannot be read.', 503);
+            if ($code !== 200) {
+                $err = json_decode((string) $body, true);
+                return $this->failure((string) ($err['error'] ?? 'The recording could not be read.'), $code >= 400 && $code < 600 ? $code : 502);
+            }
+            return $this->response->setHeader('Content-Type', $type ?: 'application/octet-stream')
+                ->setHeader('Cache-Control', 'private, max-age=3600')
+                ->setBody((string) $body);
+        }
+
+        return $this->failure('This row has no recording.', 404);
     }
 }
