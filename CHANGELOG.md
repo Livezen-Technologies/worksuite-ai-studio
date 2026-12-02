@@ -3,6 +3,23 @@
 All notable changes to WorkSuite AI Studio (formerly OllamaHub) are documented here. Each release is
 also published as a post on the public blog.
 
+## [1.49.0] — 2026-12-02 — Play a speech row's recording on the dataset screen
+
+Owner, 2026-12-02: "audio file can play via dashboard in data set" (Datasets › Speech · SinhaSpeech ASR, rows like
+`audio:sinhaspeech/stratified_v6/train.parquet#0`).
+
+- **Play** under a speech row's instruction loads that row's recording into an audio player. It is fetched with the
+  session's token (`GET /api/datasets/items/{id}/audio`, permission `models.view`) and played from a blob.
+- `audio:custom/…` rows are read from the custom speech folder (the real path must stay inside it).
+  `audio:sinhaspeech/<version>/<split>.parquet#<n>` rows come from the speech service's new
+  `GET /clip?file=&row=`, which reads only the parquet row group holding that row (the last 4 groups cached) and
+  sniffs WAV / FLAC / OGG / MP3 / MP4 from the bytes. Only `.parquet` files under `CLIP_ROOT`
+  (`/srv/sinhala-data/raw`) are read.
+- Errors say why: the speech service is not answering (503), pyarrow is missing (503), the file or row is not there
+  (404).
+
+**Deploy:** the speech service's venv needs `pyarrow`; restart `aistudio-asr` after copying `deploy/asr/asr_service.py`.
+
 ## [1.48.0] — 2026-12-01 — The shared profile menu
 
 Owner spec, 2026-12-01: "Standardized user profile menu". `@worksuite/admin-shell` 0.1.8 → 0.1.9

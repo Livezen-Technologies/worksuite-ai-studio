@@ -15,6 +15,7 @@ import DatasetGovernance from '../SinLama/DatasetGovernance';
 import DatasetSplits from '../SinLama/DatasetSplits';
 import { RightsChip } from '../SinLama/engineDataset';
 import { ACCEPT, exportDataset, langLabel, type Detail, type Item } from './shared';
+import RowAudio, { isAudioRow } from './RowAudio';
 
 export default function DatasetDetail({ id, onBack }: { id: number; onBack: () => void }) {
   const { can } = useAuth();
@@ -74,6 +75,7 @@ export default function DatasetDetail({ id, onBack }: { id: number; onBack: () =
       key: 'instruction', header: 'Instruction', cell: (r) => (
         <div className="max-w-md">
           <p className={expanded === r.id ? 'whitespace-pre-wrap' : 'line-clamp-2'}>{r.instruction}</p>
+          {isAudioRow(r.instruction) && <span onClick={(e) => e.stopPropagation()}><RowAudio key={r.id} itemId={r.id} /></span>}
           {r.input && <p className={`mt-1 text-xs text-slate-500 dark:text-slate-400 ${expanded === r.id ? 'whitespace-pre-wrap' : 'line-clamp-1'}`}>Input: {r.input}</p>}
         </div>
       ),
