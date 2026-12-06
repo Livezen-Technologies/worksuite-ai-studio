@@ -32,6 +32,7 @@ One server runs the control plane; GPU/CPU **nodes** do inference and training.
 
 ## Authentication and permissions
 
+- *Superseded by global rule §5 (owner, 2026-12-06): one OneAuth login for customers, staff and admins; see roadmap SSO-ONEAUTH.*
 - **People** sign in at `/api/auth/login` (password, optional TOTP, or passkey) and get a 1-hour
   access token and a 14-day refresh token (HMAC JWTs signed with `JWT_SECRET`).
 - Every token carries the user's `token_version`. The auth filter (`app/Filters/JwtAuthFilter.php`)

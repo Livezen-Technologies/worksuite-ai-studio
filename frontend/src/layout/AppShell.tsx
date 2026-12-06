@@ -1,139 +1,173 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
-import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import {
-  AppLauncher, CommandPalette, JumpSearch, NotificationBell, ShellFrame, ShellRouterProvider, ThemeButton, UserProfileMenu, jumpPages, type ThemeAdapter,
-  type ShellLinkProps, type ShellSection,
-} from '@worksuite/admin-shell';
-import { useAuth } from '../lib/auth';
-import { useTheme } from '../lib/theme';
+  AppShell as WorkSuiteShell,
+  Breadcrumbs,
+  Icons,
+  WorkSuiteApp,
+  createSessionClient,
+  sessionFromUser,
+  type LinkComponent,
+  type NavItem,
+  type NavSection,
+  type NotificationsClient,
+  type SearchResult,
+  type WorkSuiteClient,
+  type WorkSuiteNotification,
+} from '@worksuite/react';
+import { useAuth, type User } from '../lib/auth';
 import { get, post } from '../lib/api';
-import { ago } from '../lib/format';
-import { NAV, findItem } from './nav';
-import { CURRENT_APP, FALLBACK_APPS, LAUNCHER_GROUPS, fetchLauncherApps, isStaff } from './launcher';
+import { ALL_ITEMS, NAV, findItem } from './nav';
+import { CURRENT_APP, anonymousFetch, isStaff, registryFor, selfApp } from './launcher';
 
 /**
- * The signed-in frame: the shared WorkSuite admin layout (@worksuite/admin-shell). NAV (nav.ts) is the rail and
- * its section menus, filtered by the person's permissions; the bell, launcher, theme and account menu sit on the bar.
+ * The signed-in frame: WorkSuite UI 0.3.0 `AppShell` (@worksuite/react). NAV (nav.ts) is the rail and its section
+ * menus, filtered by the person's permissions. Staff see the Admin badge and no billing card; customers (My Workspace)
+ * see the Console badge and no billing card either, because AI Studio has no plan or subscription API. The launcher
+ * shows the staff feed (staff) or, when no registry can be read, only AI Studio itself.
  */
 
-/** Rail icons from the package's set, one per NAV section (by heading). */
-const SECTION_ICON: Record<string, string> = {
-  Overview: 'dashboard',
-  Infrastructure: 'server',
-  'My Workspace': 'user',
-  SinLama: 'rocket',
-  'Sinhala Engine': 'activity',
-  'AI Workspace': 'send',
-  Gateway: 'key',
-  Administration: 'settings',
+export const SETTINGS_HREF = '/settings';
+/** People without settings.view: the rail's Settings opens their own Account & Security page. */
+export const ACCOUNT_HREF = '/account';
+
+/** Rail icons (Lucide, from the kit), one per NAV section (by heading). */
+const SECTION_ICON: Record<string, NavItem['icon']> = {
+  Overview: Icons.LayoutDashboard,
+  Infrastructure: Icons.Server,
+  'My Workspace': Icons.UserRound,
+  SinLama: Icons.Sparkles,
+  'Sinhala Engine': Icons.Activity,
+  'AI Workspace': Icons.MessagesSquare,
+  Gateway: Icons.KeyRound,
+  Administration: Icons.ShieldCheck,
 };
 
-/** The permission-filtered NAV as shell sections (a section with no page the person may open is left out). */
-export function shellSections(can: (perm: string) => boolean): ShellSection[] {
-  return NAV.flatMap((s) => {
-    const rows = s.items.filter((i) => can(i.perm)).map((i) => ({ href: i.to, label: i.label }));
-    return rows.length ? [{ label: s.short, title: s.heading, icon: SECTION_ICON[s.heading] ?? 'dashboard', rows }] : [];
+/**
+ * The permission-filtered NAV as kit navigation: one rail entry per section, its pages as the section menu. Settings
+ * leaves the Administration menu and becomes the `settings` item the kit pins to the foot of the rail, above Help.
+ */
+export function shellNavigation(can: (perm: string) => boolean): NavSection[] {
+  const items: NavItem[] = NAV.flatMap((s) => {
+    const rows = s.items.filter((i) => i.to !== SETTINGS_HREF && can(i.perm)).map((i) => ({ id: i.to, label: i.label, href: i.to }));
+    if (!rows.length) return [];
+    return [{ id: `section:${s.heading}`, label: s.short, icon: SECTION_ICON[s.heading] ?? Icons.LayoutDashboard, children: rows }];
   });
+  if (can('settings.view')) items.push({ id: 'settings', label: 'Settings', href: SETTINGS_HREF, icon: Icons.Settings });
+  return [{ id: 'main', items }];
 }
 
-const RouterLink = ({ href, ...p }: ShellLinkProps) => <Link to={href} {...p} />;
+/** The navigation id the path lights. */
+export function activeNavId(pathname: string): string | undefined {
+  if (pathname === SETTINGS_HREF || pathname.startsWith(`${SETTINGS_HREF}/`)) return 'settings';
+  return findItem(pathname)?.to;
+}
+
+/** "Go to a page": every page the person may open, matched by name or description. */
+export function searchPages(can: (perm: string) => boolean, query: string): SearchResult[] {
+  const q = query.trim().toLowerCase();
+  return ALL_ITEMS.filter((i) => can(i.perm) && (!q || i.label.toLowerCase().includes(q) || i.description.toLowerCase().includes(q))).map((i) => ({
+    id: `page:${i.to}`,
+    type: 'page',
+    group: 'Pages',
+    title: i.label,
+    subtitle: i.description,
+    url: i.to,
+  }));
+}
 
 interface Note { id: number; title?: string; message?: string; body?: string; type?: string; level?: string; read_at?: string | null; created_at?: string }
 
-function Bell() {
-  const qc = useQueryClient();
-  const navigate = useNavigate();
-  const { data } = useQuery({ queryKey: ['notifications', 'mine'], queryFn: () => get<{ rows: Note[]; unread: number }>('/notifications'), refetchInterval: 60_000 });
-  const markAll = useMutation({ mutationFn: () => post('/notifications/read', {}), onSuccess: () => qc.invalidateQueries({ queryKey: ['notifications'] }) });
-  const items = (data?.rows ?? []).slice(0, 12).map((n) => ({
+const LEVELS = new Set(['info', 'success', 'warning', 'error']);
+
+/** AI Studio's own notifications (GET /api/notifications) for the kit's bell. */
+export function toNotification(n: Note): WorkSuiteNotification {
+  const level = String(n.level ?? n.type ?? 'info');
+  return {
     id: String(n.id),
+    appId: CURRENT_APP,
     title: n.title ?? n.type ?? 'Notification',
-    body: n.message ?? n.body ?? null,
-    time: n.created_at ? ago(n.created_at) : undefined,
+    body: n.message ?? n.body ?? undefined,
+    level: (LEVELS.has(level) ? level : 'info') as WorkSuiteNotification['level'],
+    createdAt: n.created_at ? new Date(n.created_at.replace(' ', 'T')).toISOString() : new Date(0).toISOString(),
     read: !!n.read_at,
-  }));
-  return <NotificationBell onDark unread={data?.unread ?? 0} items={items} onOpen={() => navigate('/notifications')} onMarkAll={() => markAll.mutate()} viewAllHref="/notifications" />;
+    url: '/notifications',
+  };
 }
 
-/** WorkSuite Cloud 9-dot launcher: the staff apps, for AI Studio admins (feed with a built-in fallback). */
-function Launcher({ closeKey }: { closeKey: string }) {
-  const { data: apps = FALLBACK_APPS } = useQuery({ queryKey: ['wsc-launcher'], queryFn: () => fetchLauncherApps(), staleTime: 5 * 60_000 });
-  return <AppLauncher apps={apps} selfId={CURRENT_APP} closeKey={closeKey} groups={LAUNCHER_GROUPS} />;
+const notifications: NotificationsClient = {
+  async list(opts) {
+    const d = await get<{ rows: Note[] }>('/notifications').catch(() => ({ rows: [] as Note[] }));
+    const rows = d.rows.map(toNotification);
+    return (opts?.unreadOnly ? rows.filter((r) => !r.read) : rows).slice(0, opts?.limit ?? 20);
+  },
+  async markRead(ids) {
+    await Promise.all(ids.map((id) => post('/notifications/read', { id: Number(id) }).catch(() => undefined)));
+  },
+  async markAllRead() {
+    await post('/notifications/read', {}).catch(() => undefined);
+  },
+  onNotification: () => () => {},
+};
+
+/**
+ * The kit's client over AI Studio's own session (lib/auth: its JWT stays in memory, the refresh token in an HttpOnly
+ * cookie). Nothing token-related is handed to the kit.
+ */
+export function studioClient(user: User | null, signOut: () => void): WorkSuiteClient {
+  return createSessionClient({
+    appId: CURRENT_APP,
+    getSession: () =>
+      user
+        ? { ...sessionFromUser({ id: String(user.id), name: user.name || user.email, email: user.email }), permissions: user.permissions ?? [], roles: [String(user.role_name ?? user.role ?? '')].filter(Boolean) }
+        : null,
+    signIn: () => window.location.assign('/login'),
+    signOut: () => signOut(),
+    registry: registryFor(user?.role),
+    fetcher: anonymousFetch,
+    notifications,
+    links: { help: 'https://developer.worksuitecloud.com/' },
+  });
 }
+
+const RouterLink: LinkComponent = ({ href, ...p }) => <Link to={href} {...p} />;
 
 export function AppShell() {
   const { user, can, signOut } = useAuth();
-  // One theme state for the bar's button and the profile menu's Appearance (light / dark / system).
-  const { theme, setTheme } = useTheme();
-  const themeAdapter = useMemo<ThemeAdapter>(() => ({
-    read: () => (theme === 'dark' || (theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light'),
-    write: (t) => setTheme(t),
-    pref: () => theme,
-    setPref: (p) => setTheme(p),
-  }), [theme, setTheme]);
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const item = findItem(pathname);
-  const sections = useMemo(() => shellSections(can), [can]);
-  const pages = useMemo(() => jumpPages(sections), [sections]);
-  const active = Math.max(0, sections.findIndex((s) => s.title === item?.section));
-  const router = useMemo(() => ({ Link: RouterLink, navigate: (href: string) => navigate(href) }), [navigate]);
-  const role = String(user?.role_label ?? user?.role ?? '') || undefined;
-  const [palette, setPalette] = useState(false);
+  const client = useMemo(() => studioClient(user, () => { signOut(); navigate('/login'); }), [user, signOut, navigate]);
+  const navigation = useMemo(() => shellNavigation(can), [can]);
+  const staff = isStaff(user?.role);
 
   useEffect(() => {
     document.title = item ? `${item.label} · WorkSuite AI Studio` : 'WorkSuite AI Studio';
   }, [item]);
 
-  // Customers use this frame as their console; everyone else sees the admin badge.
-  const badge = user?.role === 'customer' ? 'Console' : 'Admin';
   return (
-    <ShellRouterProvider router={router}>
-      <ShellFrame
-        home={{ href: '/', label: `WorkSuite AI Studio ${badge} home`, badge, tag: 'AI STUDIO', tagClass: 'bg-violet-500/15 text-violet-300 ring-violet-400/30', logo: '/brand/worksuite-wordmark-dark.png' }}
-        sections={sections}
-        active={active}
-        isCurrent={(href) => item?.to === href}
-        railLabel="AI Studio sections"
-        collapseKey="aistudio.menuCollapsed"
-        /* admin-shell 0.1.12 sidebar footer: Settings (platform configuration) at the foot of the rail for people with
-           settings.view. No plan card: AI Studio has no plan or subscription API for customers. */
-        settings={can('settings.view') ? { href: '/settings', label: 'Settings', current: pathname === '/settings' } : undefined}
-        search={<JumpSearch pages={pages} id="aistudio-jump" />}
-        breadcrumbs={item && item.to !== '/' ? [item.section, item.label] : undefined}
-        actions={
-          <>
-            <button type="button" onClick={() => setPalette(true)} aria-label="Search pages" className="rounded-full p-2 text-slate-300 hover:bg-white/10 hover:text-white md:hidden">
-              <MagnifyingGlassIcon aria-hidden className="size-5" />
-            </button>
-            {isStaff(user?.role) && <Launcher closeKey={pathname} />}
-            <Bell />
-            <ThemeButton adapter={themeAdapter} />
-            {/* The shared profile menu (admin-shell 0.1.9). Account & Security is AI Studio's own page. */}
-            <UserProfileMenu
-              name={user?.name ?? ''}
-              email={user?.email}
-              role={role}
-              presence="online"
-              closeKey={pathname}
-              items={{
-                security: { href: '/account' },
-                settings: { href: '/settings', allowed: can('settings.view') },
-                help: { href: 'https://developer.worksuitecloud.com/' },
-              }}
-              theme={themeAdapter}
-              onSignOut={() => { signOut(); navigate('/login'); }}
-            />
-          </>
-        }
+    <WorkSuiteApp client={client} locales={['en']}>
+      <WorkSuiteShell
+        appName="AI Studio"
+        productTag="AI STUDIO"
+        badge={user?.role === 'customer' ? 'console' : 'admin'}
+        homeHref="/"
+        navigation={navigation}
+        activeNavId={activeNavId(pathname)}
+        linkComponent={RouterLink}
+        navigate={(href) => navigate(href)}
+        search={{ localSearch: (q) => searchPages(can, q) }}
+        settingsHref={ACCOUNT_HREF}
+        helpLinks={[{ id: 'developer', label: 'Developer docs', href: 'https://developer.worksuitecloud.com/' }]}
+        userMenu={{ rows: { security: { href: ACCOUNT_HREF }, settings: { href: SETTINGS_HREF, allowed: can('settings.view') }, help: { href: 'https://developer.worksuitecloud.com/' } } }}
+        launcher={{ fallbackApps: [selfApp()] }}
+        hide={staff || user?.role === 'customer' ? ['organization'] : ['organization', 'launcher']}
+        breadcrumbs={item && item.to !== '/' ? <Breadcrumbs items={[{ label: item.section }, { label: item.label }]} /> : undefined}
       >
         <div key={pathname} className="animate-fade-in">
           <Outlet />
         </div>
-        <CommandPalette pages={pages} open={palette} onOpenChange={setPalette} />
-      </ShellFrame>
-    </ShellRouterProvider>
+      </WorkSuiteShell>
+    </WorkSuiteApp>
   );
 }

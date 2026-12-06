@@ -1,5 +1,7 @@
 # WorkSuite auth kit
 
+> Superseded by global rule §1 and §5 (owner, 2026-12-06): WorkSuite UI is the only kit and OneAuth the only sign-in; this local auth kit stays only until SSO-ONEAUTH retires the app-owned login.
+
 The components OneAuth's sign-in pages are built from. They are exportable to any WorkSuite app that still has to draw a local page, usually the break-glass admin login.
 
 Every app signs people in through WorkSuite OneAuth (`https://auth.worksuitecloud.com`). An app keeps a page of its own only while it is the break-glass path, and that page should look like OneAuth's. This folder makes that a matter of importing, not redrawing.

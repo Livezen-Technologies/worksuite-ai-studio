@@ -1,0 +1,253 @@
+{
+  "schemaVersion": 1,
+  "app": "worksuite-ai-studio",
+  "version": "1.51.0",
+  "build": 1,
+  "date": "2026-12-06",
+  "commit": "31dd81950267726a5577efd28c6a04e0f829dcd9",
+  "previous": "1.50.0",
+  "changes": [
+    {
+      "type": "changed",
+      "summary": "The signed-in frame is WorkSuite UI 0.3.0 `AppShell` (`@worksuite/react`, vendored in `frontend/vendor/worksuite-ui/`) instead of `@worksuite/admin-shell` 0.1.12: the dark bar, rail and section menu, **Settings** (`/settings`, for `settings.view`) and Help at the rail foot, the kit's launcher, bell, theme and account menu. Admin badge for staff, Console for customers (My Workspace). No billing card: AI Studio has no plan or subscription API.",
+      "prs": [],
+      "commits": []
+    },
+    {
+      "type": "changed",
+      "summary": "Launcher: managed in Cloud Admin, AI Studio defines no tiles. Staff read the WorkSuite Account staff feed. Customers would read `me/apps` with their OneAuth token (at+jwt resolved by worksuite-cloud #201), but AI Studio keeps no OneAuth token, so their launcher shows only AI Studio and the \"WorkSuite apps unavailable\" state.",
+      "prs": [
+        201
+      ],
+      "commits": [
+        "363b2d96ff67176a346d06171ccbeba8c19ffb92"
+      ]
+    },
+    {
+      "type": "changed",
+      "summary": "The theme is stored under the kit's `ws-theme` key (the old `aistudio.theme` is still read).",
+      "prs": [],
+      "commits": []
+    },
+    {
+      "type": "added",
+      "summary": "WorkSuite release standard: `release.config.json`, `wsrel` 1.1.0 (`tools/wsrel/wsrel.mjs`), `roadmap.yaml` → `docs/roadmap.md`, `releases/`, `scripts/check-standards.mjs`, `INTRODUCTION.md`.",
+      "prs": [],
+      "commits": []
+    },
+    {
+      "type": "added",
+      "summary": "Test gate: shell, launcher and navigation unit tests, an integration journey against a fake API, Playwright journeys with axe WCAG 2.2 AA (light, dark, RTL; phone, tablet, desktop), and an ESLint config for the frontend.",
+      "prs": [],
+      "commits": []
+    },
+    {
+      "type": "removed",
+      "summary": "`@worksuite/admin-shell` and AI Studio's own launcher reader and bell wiring.",
+      "prs": [],
+      "commits": []
+    }
+  ],
+  "roadmap": [
+    "AIS-wsui-030"
+  ],
+  "commits": [
+    {
+      "sha": "31dd81950267726a5577efd28c6a04e0f829dcd9",
+      "subject": "Shell: no heading rows in section menus (the phone drawer put them outside a list item: axe list)"
+    },
+    {
+      "sha": "363b2d96ff67176a346d06171ccbeba8c19ffb92",
+      "subject": "Launcher: no hard-coded tiles; customers see only AI Studio and the unavailable state"
+    },
+    {
+      "sha": "3b048478b8eefeb038772cdce080146d0d1770e1",
+      "subject": "Docs: updated global-rules introduction, AGENTS.md pointer, superseded notes"
+    },
+    {
+      "sha": "f5c52f0d013808223906cb52e4421a082f851f36",
+      "subject": "Release 1.51.0 (wsrel bump minor)"
+    },
+    {
+      "sha": "fcd7d59ae9390d9f2ee247ff0036d90001738d81",
+      "subject": "Roadmap: WorkSuite UI 0.3.0 in testing"
+    },
+    {
+      "sha": "23b862d2c3910ecd38eeb1a17b26ffe49cb00d05",
+      "subject": "AI Studio on WorkSuite UI 0.3.0: AppShell, wsrel and the test gate"
+    }
+  ],
+  "checks": {
+    "unit": {
+      "required": true,
+      "at": "2026-12-06T14:53:57Z",
+      "where": "local",
+      "commit": "31dd81950267726a5577efd28c6a04e0f829dcd9",
+      "status": "passed",
+      "exit_code": 0,
+      "passed": 91,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 17.3,
+      "log": "\n RUN  v4.1.12 /home/ubuntu/gates/worksuite-ai-studio/frontend\n\n ✓ src/lib/api.test.ts (8 tests) 163ms\n ✓ src/layout/shell.test.ts (5 tests) 112ms\n ✓ src/pages/authKit.test.tsx (3 tests) 2672ms\n     ✓ draws the kit frame, the legal footer and the theme for the kit tokens  1361ms\n     ✓ labels staff and customer WorkSuite ID buttons with the one wording and tells them apart  863ms\n     ✓ draws the link page on the kit  425ms\n ✓ src/pages/passwordChange.test.ts (6 tests) 36ms\n ✓ src/pages/Datasets/RowAudio.test.tsx (5 tests) 1570ms\n     ✓ fetches the row recording with the session and plays it  795ms\n     ✓ shows the server message when the recording cannot be read, and Play stays  346ms\n ✓ src/components/TotpSetup.test.tsx (14 tests) 4283ms\n     ✓ encodes exactly the otpauth URI, module for module  1225ms\n     ✓ keeps the deep link for phones and names WorkSuite and the account  580ms\n     ✓ shows the three steps and the recommended apps  444ms\n     ✓ hides the key behind \"Can’t scan?\", grouped in fours, and copies it whole  474ms\n     ✓ does not send a partial code, nor while a check is running  319ms\n ✓ src/layout/AppShell.render.test.tsx (2 tests) 2782ms\n     ✓ staff: Admin badge, the sections, Settings at the rail foot, no billing card  2385ms\n     ✓ customer: Console badge, only My Workspace and AI pages, no billing card (no plan API)  393ms\n ✓ src/pages/totpSetupLogin.test.tsx (3 tests) 6245ms\n     ✓ draws the QR for the server’s URI, sends a pasted code by itself, then shows the recovery codes  3146ms\n     ✓ start over fetches a new key, redraws the QR and confirms with the new token  1457ms\n     ✓ a wrong code clears the boxes and explains the clock; a replaced key offers a new one  1627ms\n ✓ src/pages/wscLogin.test.ts (1 test) 26ms\n ✓ src/pages/Speech/cues.test.ts (5 tests) 77ms\n ✓ src/lib/wscAuto.test.ts (5 tests) 19ms\n ✓ src/lib/customerSso.test.ts (3 tests) 21ms\n ✓ src/layout/launcher.test.ts (4 tests) 42ms\n ✓ src/pages/Chat/Markdown.test.ts (25 tests) 21ms\n ✓ src/layout/nav.test.ts (2 tests) 10ms\n\n Test Files  15 passed (15)\n      Tests  91 passed (91)\n   Start at  14:53:59\n   Duration  15.61s (transform 3.70s, setup 824ms, import 20.31s, tests 18.08s, environment 39.59s)",
+      "runners": [
+        "vitest"
+      ]
+    },
+    "integration": {
+      "required": true,
+      "at": "2026-12-06T14:54:14Z",
+      "where": "local",
+      "commit": "31dd81950267726a5577efd28c6a04e0f829dcd9",
+      "status": "passed",
+      "exit_code": 0,
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "duration_s": 7.1,
+      "log": "\n RUN  v4.1.12 /home/ubuntu/gates/worksuite-ai-studio/frontend\n\n ✓ src/App.integration.test.tsx (2 tests) 1350ms\n     ✓ customer journey: My Workspace → My Datasets through the shell, no billing card  863ms\n     ✓ staff: Settings at the rail foot opens the real settings page  483ms\n\n Test Files  1 passed (1)\n      Tests  2 passed (2)\n   Start at  14:54:16\n   Duration  4.97s (transform 1.08s, setup 101ms, import 2.33s, tests 1.35s, environment 837ms)",
+      "runners": [
+        "vitest"
+      ]
+    },
+    "api": {
+      "required": false,
+      "at": "2026-12-06T14:54:21Z",
+      "where": "local",
+      "commit": "31dd81950267726a5577efd28c6a04e0f829dcd9",
+      "status": "failed",
+      "exit_code": 2,
+      "passed": 192,
+      "failed": 13,
+      "skipped": 0,
+      "duration_s": 106.2,
+      "log": "\n/home/ubuntu/gates/worksuite-ai-studio/tests/feature/WscSsoTest.php:132\n/home/ubuntu/gates/worksuite-ai-studio/tests/feature/WscSsoTest.php:491\n\n5) Tests\\Feature\\WscSsoTest::testBackchannelLogoutBySidEndsThatSessionOnly\nFailed asserting that '/login?wsc_error=Too+many+attempts.+Wait+a+minute+and+try+again.' starts with \"https://account.example.test/oauth/authorize?\".\n\n/home/ubuntu/gates/worksuite-ai-studio/tests/feature/WscSsoTest.php:132\n/home/ubuntu/gates/worksuite-ai-studio/tests/feature/WscSsoTest.php:538\n/home/ubuntu/gates/worksuite-ai-studio/tests/feature/WscSsoTest.php:559\n\n6) Tests\\Feature\\WscSsoTest::testBackchannelLogoutBySubOnlyEndsEveryOneAuthSessionButNotPasswordOnes\nFailed asserting that '/login?wsc_error=Too+many+attempts.+Wait+a+minute+and+try+again.' starts with \"https://account.example.test/oauth/authorize?\".\n\n/home/ubuntu/gates/worksuite-ai-studio/tests/feature/WscSsoTest.php:132\n/home/ubuntu/gates/worksuite-ai-studio/tests/feature/WscSsoTest.php:538\n/home/ubuntu/gates/worksuite-ai-studio/tests/feature/WscSsoTest.php:578\n\n7) Tests\\Feature\\WscSsoTest::testBackchannelLogoutRefusesBadTokens\nFailed asserting that '/login?wsc_error=Too+many+attempts.+Wait+a+minute+and+try+again.' starts with \"https://account.example.test/oauth/authorize?\".\n\n/home/ubuntu/gates/worksuite-ai-studio/tests/feature/WscSsoTest.php:132\n/home/ubuntu/gates/worksuite-ai-studio/tests/feature/WscSsoTest.php:538\n/home/ubuntu/gates/worksuite-ai-studio/tests/feature/WscSsoTest.php:603\n\n8) Tests\\Feature\\WscSsoTest::testBackchannelLogoutWorksUnderLocalPolicy\nFailed asserting that '/login?wsc_error=Too+many+attempts.+Wait+a+minute+and+try+again.' starts with \"https://account.example.test/oauth/authorize?\".\n\n/home/ubuntu/gates/worksuite-ai-studio/tests/feature/WscSsoTest.php:132\n/home/ubuntu/gates/worksuite-ai-studio/tests/feature/WscSsoTest.php:538\n/home/ubuntu/gates/worksuite-ai-studio/tests/feature/WscSsoTest.php:638\n\n9) Tests\\Feature\\WscSsoTest::testSignInIsAudited\nFailed asserting that '/login?wsc_error=Too+many+attempts.+Wait+a+minute+and+try+again.' starts with \"https://account.example.test/oauth/authorize?\".\n\n/home/ubuntu/gates/worksuite-ai-studio/tests/feature/WscSsoTest.php:132\n/home/ubuntu/gates/worksuite-ai-studio/tests/feature/WscSsoTest.php:646\n\nERRORS!\nTests: 205, Assertions: 1007, Errors: 4, Failures: 9.",
+      "runners": [
+        "phpunit"
+      ]
+    },
+    "build": {
+      "required": true,
+      "at": "2026-12-06T14:56:08Z",
+      "where": "local",
+      "commit": "31dd81950267726a5577efd28c6a04e0f829dcd9",
+      "status": "passed",
+      "exit_code": 0,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "duration_s": 50.5,
+      "log": "../public/app/assets/Home-CWkzccfP.js             7.07 kB │ gzip:   2.77 kB\n../public/app/assets/Allocations-YQojfTVT.js      7.26 kB │ gzip:   2.54 kB\n../public/app/assets/Page-Cvgi_5GY.js             7.41 kB │ gzip:   2.24 kB\n../public/app/assets/Pricing-CvHsKPoV.js          7.68 kB │ gzip:   2.75 kB\n../public/app/assets/Roles-BSiRbPy2.js            7.87 kB │ gzip:   3.04 kB\n../public/app/assets/Visualizer-Li4XAB7r.js       7.87 kB │ gzip:   3.83 kB\n../public/app/assets/Prompts-CNbBqwvM.js          8.14 kB │ gzip:   3.27 kB\n../public/app/assets/Feedback-B3k_80pC.js         8.72 kB │ gzip:   3.08 kB\n../public/app/assets/Users-BFAfHDLr.js            8.72 kB │ gzip:   3.38 kB\n../public/app/assets/AuthFrame-B9HI6HWk.js        8.80 kB │ gzip:   3.19 kB\n../public/app/assets/mocks-CNLFqRCg.js            9.01 kB │ gzip:   3.13 kB\n../public/app/assets/Monitoring-BSHqxD49.js       9.23 kB │ gzip:   3.41 kB\n../public/app/assets/Settings-D_uLTobc.js         9.55 kB │ gzip:   3.83 kB\n../public/app/assets/Dashboard-DJ6B1QVo.js        9.92 kB │ gzip:   3.73 kB\n../public/app/assets/Agents-UQ_C2yYb.js           9.92 kB │ gzip:   3.68 kB\n../public/app/assets/Jobs-Co6NQCS4.js            10.00 kB │ gzip:   3.63 kB\n../public/app/assets/NodeApp-CGNnun6E.js         10.13 kB │ gzip:   3.81 kB\n../public/app/assets/ModelTraining-iSIV3phs.js   10.60 kB │ gzip:   4.00 kB\n../public/app/assets/Queue-_pqla7Qo.js           12.40 kB │ gzip:   4.51 kB\n../public/app/assets/Account-s0ut3TdV.js         12.60 kB │ gzip:   4.43 kB\n../public/app/assets/Knowledge-Dxj_aFqR.js       13.10 kB │ gzip:   4.48 kB\n../public/app/assets/Studio-DYjZWFfO.js          14.61 kB │ gzip:   5.44 kB\n../public/app/assets/Evaluations-DOVZaw_m.js     16.52 kB │ gzip:   5.52 kB\n../public/app/assets/Packages-RpJs3GEw.js        20.28 kB │ gzip:   6.84 kB\n../public/app/assets/Speech-DrCguNTL.js          24.51 kB │ gzip:   8.47 kB\n../public/app/assets/ApiKeys-wSlX7lgb.js         27.72 kB │ gzip:   8.46 kB\n../public/app/assets/Chat-Dvha3p3m.js            29.16 kB │ gzip:  10.21 kB\n../public/app/assets/Datasets-VW_VFowY.js        30.73 kB │ gzip:   9.37 kB\n../public/app/assets/TotpSetup-BvWt3YL3.js       33.68 kB │ gzip:  12.59 kB\n../public/app/assets/Servers-CSFb4Qcp.js         38.41 kB │ gzip:  11.56 kB\n../public/app/assets/Storage-CkjBGaOR.js         45.45 kB │ gzip:  13.13 kB\n../public/app/assets/Models-DD0wYP61.js          46.95 kB │ gzip:  13.94 kB\n../public/app/assets/Training-DaaceyMT.js        57.71 kB │ gzip:  17.47 kB\n../public/app/assets/react-vendor-DNpqc89c.js    94.26 kB │ gzip:  30.70 kB\n../public/app/assets/Blog-Bxkz4EiC.js           119.67 kB │ gzip:  46.56 kB\n../public/app/assets/chrome-DJ473oRy.js         138.35 kB │ gzip:  45.27 kB\n../public/app/assets/ui-D-D1bKIj.js             199.24 kB │ gzip:  54.17 kB\n../public/app/assets/charts-CApHs9uK.js         416.31 kB │ gzip: 118.85 kB\n../public/app/assets/index-InWOPl-D.js          482.25 kB │ gzip: 151.77 kB\n✓ built in 18.54s"
+    },
+    "e2e": {
+      "required": true,
+      "at": "2026-12-06T14:56:58Z",
+      "where": "local",
+      "commit": "31dd81950267726a5577efd28c6a04e0f829dcd9",
+      "status": "failed",
+      "exit_code": 1,
+      "passed": 20,
+      "failed": 1,
+      "skipped": 3,
+      "duration_s": 36.2,
+      "log": "  ✓  15 [phone] › e2e/shell.spec.ts:68:5 › AI Studio on WorkSuite UI 0.3.0 › WCAG 2.2 AA (axe), rtl (3.1s)\n  -  17 [desktop] › e2e/screenshots.spec.ts:7:1 › screenshot\n  ✓  16 [tablet] › e2e/shell.spec.ts:68:5 › AI Studio on WorkSuite UI 0.3.0 › WCAG 2.2 AA (axe), rtl (3.4s)\n  ✓  18 [desktop] › e2e/shell.spec.ts:26:3 › AI Studio on WorkSuite UI 0.3.0 › staff: the shell renders with the Admin badge, Settings at the rail foot, no billing card, no page scroll (872ms)\n  ✓  19 [desktop] › e2e/shell.spec.ts:37:3 › AI Studio on WorkSuite UI 0.3.0 › navigation journey: Servers → Models → Settings (1.1s)\n  ✓  20 [desktop] › e2e/shell.spec.ts:48:3 › AI Studio on WorkSuite UI 0.3.0 › staff launcher reads the staff feed (814ms)\n  ✓  21 [desktop] › e2e/shell.spec.ts:55:3 › AI Studio on WorkSuite UI 0.3.0 › customer: Console badge, no billing card, launcher shows only AI Studio and no staff tiles (897ms)\n  ✘  22 [desktop] › e2e/shell.spec.ts:68:5 › AI Studio on WorkSuite UI 0.3.0 › WCAG 2.2 AA (axe), light (2.7s)\n  ✓  23 [desktop] › e2e/shell.spec.ts:68:5 › AI Studio on WorkSuite UI 0.3.0 › WCAG 2.2 AA (axe), dark (2.7s)\n  ✓  24 [desktop] › e2e/shell.spec.ts:68:5 › AI Studio on WorkSuite UI 0.3.0 › WCAG 2.2 AA (axe), rtl (2.1s)\n\n\n  1) [desktop] › e2e/shell.spec.ts:68:5 › AI Studio on WorkSuite UI 0.3.0 › WCAG 2.2 AA (axe), light \n\n    Error: expect(received).toEqual(expected) // deep equality\n\n    - Expected  - 1\n    + Received  + 3\n\n    - Array []\n    + Array [\n    +   \"aria-prohibited-attr: .divide-y\",\n    + ]\n\n      18 | async function axe(page: Page) {\n      19 |   const r = await new AxeBuilder({ page }).withTags(WCAG).analyze();\n    > 20 |   expect(r.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`)).toEqual([]);\n         |                                                                                                    ^\n      21 | }\n      22 |\n      23 | const visibleLink = (page: Page, name: string) => page.getByRole('link', { name, exact: true }).filter({ visible: true }).first();\n        at axe (/home/ubuntu/gates/worksuite-ai-studio/frontend/e2e/shell.spec.ts:20:100)\n        at /home/ubuntu/gates/worksuite-ai-studio/frontend/e2e/shell.spec.ts:75:7\n\n    Error Context: test-results/shell-AI-Studio-on-WorkSuite-UI-0-3-0-WCAG-2-2-AA-axe-light-desktop/error-context.md\n\n  1 failed\n    [desktop] › e2e/shell.spec.ts:68:5 › AI Studio on WorkSuite UI 0.3.0 › WCAG 2.2 AA (axe), light \n  3 skipped\n  20 passed (34.4s)",
+      "runners": [
+        "playwright"
+      ]
+    },
+    "lint": {
+      "required": true,
+      "at": "2026-12-06T14:57:34Z",
+      "where": "local",
+      "commit": "31dd81950267726a5577efd28c6a04e0f829dcd9",
+      "status": "failed",
+      "exit_code": 1,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "duration_s": 11,
+      "log": "\n> worksuite-ai-studio-frontend@1.39.0 lint\n> eslint src e2e --max-warnings=0\n\n\n/home/ubuntu/gates/worksuite-ai-studio/frontend/src/pages/Chat/Markdown.tsx\n  36:41  error  Unexpected control character(s) in regular expression: \\x00, \\x1f  no-control-regex\n\n/home/ubuntu/gates/worksuite-ai-studio/frontend/src/pages/Datasets/RowAudio.tsx\n  38:7  warning  Unused eslint-disable directive (no problems were reported from 'jsx-a11y/media-has-caption')\n\n/home/ubuntu/gates/worksuite-ai-studio/frontend/src/pages/Speech/VoiceInput.tsx\n  30:83  warning  React Hook useEffect has a missing dependency: 'toast'. Either include it or remove the dependency array  react-hooks/exhaustive-deps\n  31:75  warning  React Hook useEffect has a missing dependency: 'toast'. Either include it or remove the dependency array  react-hooks/exhaustive-deps\n\n/home/ubuntu/gates/worksuite-ai-studio/frontend/src/pages/Speech/useLiveTranscriber.ts\n  126:6  warning  React Hook useCallback has a missing dependency: 'stop'. Either include it or remove the dependency array  react-hooks/exhaustive-deps\n\n/home/ubuntu/gates/worksuite-ai-studio/frontend/src/pages/Storage.tsx\n  34:25  error  Expected an assignment or function call and instead saw an expression  @typescript-eslint/no-unused-expressions\n\n/home/ubuntu/gates/worksuite-ai-studio/frontend/src/pages/Training.tsx\n  42:9  warning  The 'jobs' logical expression could make the dependencies of useMemo Hook (at line 78) change on every render. To fix this, wrap the initialization of 'jobs' in its own useMemo() Hook  react-hooks/exhaustive-deps\n\n/home/ubuntu/gates/worksuite-ai-studio/frontend/src/pages/Training/TableModels.tsx\n  101:61  error  Irregular whitespace not allowed  no-irregular-whitespace\n\n✖ 8 problems (3 errors, 5 warnings)\n  0 errors and 1 warning potentially fixable with the `--fix` option."
+    },
+    "typecheck": {
+      "required": true,
+      "at": "2026-12-06T14:57:45Z",
+      "where": "local",
+      "commit": "31dd81950267726a5577efd28c6a04e0f829dcd9",
+      "status": "passed",
+      "exit_code": 0,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "duration_s": 27.5,
+      "log": "\n> worksuite-ai-studio-frontend@1.39.0 typecheck\n> tsc -b --force"
+    },
+    "standards": {
+      "required": true,
+      "at": "2026-12-06T14:58:13Z",
+      "where": "local",
+      "commit": "31dd81950267726a5577efd28c6a04e0f829dcd9",
+      "status": "failed",
+      "exit_code": 1,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "duration_s": 0.2,
+      "log": "frontend/src/pages/Dashboard/charts.tsx:39  raw-palette  text-slate-600\nfrontend/src/pages/Dashboard/charts.tsx:42  raw-palette  text-slate-900\nfrontend/src/pages/Dashboard/charts.tsx:57  raw-palette  text-slate-500\nfrontend/src/pages/Dashboard/charts.tsx:62  raw-palette  text-slate-400\nfrontend/src/pages/Dashboard/charts.tsx:78  raw-palette  text-slate-600\nfrontend/src/pages/Dashboard/charts.tsx:129  raw-palette  bg-emerald-500\nfrontend/src/pages/Dashboard/charts.tsx:132  raw-palette  text-emerald-600\nfrontend/src/pages/Dashboard.tsx:8  icon-library  from '@heroicons/react/24/outline'\nfrontend/src/pages/Dashboard.tsx:38  raw-palette  text-blue-400\nfrontend/src/pages/Dashboard.tsx:84  raw-palette  text-slate-500\nfrontend/src/pages/Dashboard.tsx:85  raw-palette  bg-amber-500\nfrontend/src/pages/Dashboard.tsx:107  raw-palette  text-slate-400\nfrontend/src/pages/Dashboard.tsx:122  raw-palette  text-slate-400\nfrontend/src/pages/Dashboard.tsx:159  raw-palette  text-slate-700\nfrontend/src/pages/Dashboard.tsx:161  raw-palette  text-slate-500\nfrontend/src/pages/Dashboard.tsx:165  raw-palette  bg-slate-200\nfrontend/src/pages/Dashboard.tsx:235  raw-palette  text-slate-900\nfrontend/src/pages/Dashboard.tsx:236  raw-palette  text-slate-400\nfrontend/src/pages/Dashboard.tsx:238  raw-palette  text-slate-500\nfrontend/src/pages/Dashboard.tsx:246  raw-palette  text-slate-500\nfrontend/src/pages/Datasets/CreateDataset.tsx:3  icon-library  from '@heroicons/react/24/outline'\nfrontend/src/pages/Datasets/CreateDataset.tsx:82  raw-palette  text-slate-900\nfrontend/src/pages/Datasets/CreateDataset.tsx:83  raw-palette  border-slate-300\nfrontend/src/pages/Datasets/CreateDataset.tsx:86  raw-palette  text-slate-600\nfrontend/src/pages/Datasets/CreateDataset.tsx:88  raw-palette  text-red-600\nfrontend/src/pages/Datasets/CreateDataset.tsx:89  raw-palette  text-slate-500\nfrontend/src/pages/Datasets/CreateDataset.tsx:90  raw-palette  text-slate-500\nfrontend/src/pages/Datasets/CreateDataset.tsx:103  raw-palette  text-slate-900\nfrontend/src/pages/Datasets/CreateDataset.tsx:104  raw-palette  border-slate-300\nfrontend/src/pages/Datasets/CreateDataset.tsx:107  raw-palette  text-slate-600\nfrontend/src/pages/Datasets/CreateDataset.tsx:112  raw-palette  text-slate-500\nfrontend/src/pages/Datasets/CreateDataset.tsx:113  raw-palette  text-slate-500\nfrontend/src/pages/Datasets/DatasetDetail.tsx:5  icon-library  from '@heroicons/react/24/outline'\nfrontend/src/pages/Datasets/DatasetDetail.tsx:73  raw-palette  text-slate-500\nfrontend/src/pages/Datasets/DatasetDetail.tsx:79  raw-palette  text-slate-500\nfrontend/src/pages/Datasets/DatasetDetail.tsx:109  raw-palette  text-slate-500\nfrontend/src/pages/Datasets/DatasetDetail.tsx:144  raw-palette  text-slate-900\nfrontend/src/pages/Datasets/DatasetDetail.tsx:145  raw-palette  text-slate-500\n\n1955 standards violation(s). See documentation/standards.md."
+    },
+    "deps_audit": {
+      "required": true,
+      "at": "2026-12-06T14:58:13Z",
+      "where": "local",
+      "commit": "31dd81950267726a5577efd28c6a04e0f829dcd9",
+      "status": "failed",
+      "exit_code": 1,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "duration_s": 1.6,
+      "log": "# npm audit report\n\nreact-router  7.0.0 - 7.18.4\nSeverity: high\nReact Router: Unauthenticated denial of service via unbounded route-manifest path expansion during SSR document rendering - https://github.com/advisories/GHSA-2rq8-3rm6-2w8f\nReact Router: Prototype Pollution via Vendored turbo-stream Deserializer - https://github.com/advisories/GHSA-qhgm-jj2j-75wj\nfix available via `npm audit fix`\nnode_modules/react-router\n  react-router-dom  7.0.0-pre.0 - 7.18.4\n  Depends on vulnerable versions of react-router\n  node_modules/react-router-dom\n\n2 high severity vulnerabilities\n\nTo address all issues, run:\n  npm audit fix"
+    },
+    "secret_scan": {
+      "required": true,
+      "at": "2026-12-06T14:58:15Z",
+      "where": "local",
+      "commit": "31dd81950267726a5577efd28c6a04e0f829dcd9",
+      "status": "failed",
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "findings": 19,
+      "allowed": 0,
+      "files": 629,
+      "duration_s": 0.8,
+      "log": ".github/workflows/ci.yml:110: password or secret written into a config file [password-in-config] MYSQL_ROOT_PASSWORD=ro…\n.github/workflows/ci.yml:120: password or secret written into a config file [password-in-config] database.default.password=ro…\n.github/workflows/ci.yml:122: password or secret written into a config file [password-in-config] JWT_SECRET=ci-o…89 (41 chars)\n.github/workflows/ci.yml:147: password or secret written into a config file [password-in-config] database.tests.password=ro…\ntests/_support/gateway/vectors.json:22: private key (PEM) [private-key] ----…-- (27 chars)\ntests/_support/gateway/vectors.json:41: JSON Web Token with a real-looking payload [jwt] eyJh…qQ (740 chars)\ntests/_support/gateway/vectors.json:72: JSON Web Token with a real-looking payload [jwt] eyJh…qQ (740 chars)\ntests/_support/gateway/vectors.json:80: JSON Web Token with a real-looking payload [jwt] eyJh…-w (743 chars)\ntests/_support/gateway/vectors.json:96: JSON Web Token with a real-looking payload [jwt] eyJh…mA (725 chars)\ntests/_support/gateway/vectors.json:104: JSON Web Token with a real-looking payload [jwt] eyJh…Cg (739 chars)\ntests/_support/gateway/vectors.json:112: JSON Web Token with a real-looking payload [jwt] eyJh…xQ (756 chars)\ntests/_support/gateway/vectors.json:128: JSON Web Token with a real-looking payload [jwt] eyJh…1A (740 chars)\ntests/_support/gateway/vectors.json:136: JSON Web Token with a real-looking payload [jwt] eyJh…rw (748 chars)\ntests/_support/gateway/vectors.json:144: JSON Web Token with a real-looking payload [jwt] eyJh…PQ (747 chars)\ntests/_support/gateway/vectors.json:175: JSON Web Token with a real-looking payload [jwt] eyJh…qA (750 chars)\ntests/_support/gateway/vectors.json:183: JSON Web Token with a real-looking payload [jwt] eyJh…JQ (754 chars)\ntests/_support/gateway/vectors.json:214: JSON Web Token with a real-looking payload [jwt] eyJh…TA (747 chars)\ntests/_support/gateway/vectors.json:222: JSON Web Token with a real-looking payload [jwt] eyJh…AA (743 chars)\ntests/_support/gateway/vectors.json:230: JSON Web Token with a real-looking payload [jwt] eyJh…qg (743 chars)\n629 file(s) scanned, 19 finding(s), 0 allowed"
+    }
+  },
+  "gate": {
+    "passed": false,
+    "at": "2026-12-06T14:58:16Z",
+    "commit": "31dd81950267726a5577efd28c6a04e0f829dcd9",
+    "where": "local",
+    "dirty": false,
+    "required": [
+      "unit",
+      "integration",
+      "build",
+      "e2e",
+      "lint",
+      "typecheck",
+      "standards",
+      "deps_audit",
+      "secret_scan"
+    ],
+    "failed": [
+      "e2e",
+      "lint",
+      "standards",
+      "deps_audit",
+      "secret_scan"
+    ],
+    "missing": []
+  },
+  "deployments": []
+}
