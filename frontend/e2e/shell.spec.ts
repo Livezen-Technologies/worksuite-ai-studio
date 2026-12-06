@@ -52,15 +52,14 @@ test.describe('AI Studio on WorkSuite UI 0.3.0', () => {
     await expect(page.getByText('License Manager').first()).toBeVisible();
   });
 
-  test('customer: Console badge, no billing card, launcher shows SMTP and Domain and no staff tiles', async ({ page }) => {
+  test('customer: Console badge, no billing card, launcher shows only AI Studio and no staff tiles', async ({ page }) => {
     await setup(page, CUSTOMER);
     await page.goto('/portal');
     await expect(page.getByRole('heading', { name: /my workspace/i })).toBeVisible();
     await expect(page.getByText('Console', { exact: true }).first()).toBeVisible();
     await expect(page.getByText(/Manage plan|Upgrade/)).toHaveCount(0);
     await page.getByRole('button', { name: 'WorkSuite apps' }).click();
-    await expect(page.getByText('SMTP', { exact: true }).first()).toBeVisible();
-    await expect(page.getByText('Domain', { exact: true }).first()).toBeVisible();
+    await expect(page.getByRole('dialog').getByText('AI Studio').first()).toBeVisible();
     await expect(page.getByText('License Manager')).toHaveCount(0);
     await expect(page.getByText('SMTP Manager')).toHaveCount(0);
   });

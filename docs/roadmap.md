@@ -9,7 +9,7 @@
 | Priority | Item | Area | Target | Notes |
 | --- | --- | --- | --- | --- |
 | P1 | **OneAuth as the only sign-in: retire the app-owned password / MFA / passkey login after linking or migrating local users** (`SSO-ONEAUTH`) | Platform | 1.52.0 |  |
-| P2 | **Customer launcher from me/apps (needs a server-side OneAuth token and OneAuth accepting app tokens; owner decision pending); delete layout/customerFallback.ts then** (`AIS-launcher-me-apps`) | Platform | 1.52.0 |  |
+| P2 | **Customer launcher from me/apps with the person's OneAuth token (needs AI Studio to hold one, i.e. SSO-ONEAUTH; at+jwt resolved by worksuite-cloud #201)** (`AIS-launcher-me-apps`) | Platform | 1.52.0 |  |
 | P2 | **Every visible string through useT(), English and Arabic complete** (`AIS-i18n`) | UI | 1.53.0 |  |
 | P2 | **Pages onto kit components (DataTable, PageHeader, forms) and semantic tokens instead of components/ui and palette classes** (`AIS-kit-components`) | UI | 1.53.0 |  |
 

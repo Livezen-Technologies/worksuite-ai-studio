@@ -14,8 +14,9 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
   instead of `@worksuite/admin-shell` 0.1.12: the dark bar, rail and section menu, **Settings** (`/settings`, for
   `settings.view`) and Help at the rail foot, the kit's launcher, bell, theme and account menu. Admin badge for staff,
   Console for customers (My Workspace). No billing card: AI Studio has no plan or subscription API.
-- Launcher: staff read the WorkSuite Account staff feed; customers get the fixed customer list (SMTP, Mail, Domain, IoT,
-  AI Studio), never the staff feed. AI Studio keeps no OneAuth token server-side, so `me/apps` is not used yet.
+- Launcher: managed in Cloud Admin, AI Studio defines no tiles. Staff read the WorkSuite Account staff feed. Customers
+  would read `me/apps` with their OneAuth token (at+jwt resolved by worksuite-cloud #201), but AI Studio keeps no
+  OneAuth token, so their launcher shows only AI Studio and the "WorkSuite apps unavailable" state.
 - The theme is stored under the kit's `ws-theme` key (the old `aistudio.theme` is still read).
 
 ### Added

@@ -19,8 +19,8 @@ Read it first. This file only adds what is specific to this app.
   (`WSC_SSO_POLICY`). Customer client TBD (inventory), staff/admin client TBD (inventory); SPA with the app's own JWT
   (refresh in an HttpOnly cookie); emergency admin path: `WSC_SSO_BREAKGLASS` / `AISTUDIO_ONEAUTH_BREAKGLASS` emails keep
   password sign-in under `oneauth_required`.
-- **Launcher:** managed in Cloud Admin; this app only displays it (staff: WorkSuite Account staff feed; customers: the
-  temporary five-tile list in `frontend/src/layout/customerFallback.ts` until OneAuth accepts app tokens on `me/apps`)
+- **Launcher:** managed in Cloud Admin; this app only displays it (staff: WorkSuite Account staff feed; customers:
+  `me/apps` needs a OneAuth token AI Studio does not keep, so only AI Studio itself and the unavailable state)
 - **Plans and payments:** Store module none, Finance product none, events: none
 - **Version / changelog / roadmap:** `release.config.json` (version in `VERSION`), `CHANGELOG.md` (history up to
   1.50.0 in `docs/CHANGELOG-history.md`, read by the blog too), `roadmap.yaml` → `docs/roadmap.md`

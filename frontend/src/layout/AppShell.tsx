@@ -18,12 +18,13 @@ import {
 import { useAuth, type User } from '../lib/auth';
 import { get, post } from '../lib/api';
 import { ALL_ITEMS, NAV, findItem } from './nav';
-import { CURRENT_APP, anonymousFetch, isStaff, registryFor } from './launcher';
+import { CURRENT_APP, anonymousFetch, isStaff, registryFor, selfApp } from './launcher';
 
 /**
  * The signed-in frame: WorkSuite UI 0.3.0 `AppShell` (@worksuite/react). NAV (nav.ts) is the rail and its section
  * menus, filtered by the person's permissions. Staff see the Admin badge and no billing card; customers (My Workspace)
- * see the Console badge and no billing card either, because AI Studio has no plan or subscription API.
+ * see the Console badge and no billing card either, because AI Studio has no plan or subscription API. The launcher
+ * shows the staff feed (staff) or, when no registry can be read, only AI Studio itself.
  */
 
 export const SETTINGS_HREF = '/settings';
@@ -159,6 +160,7 @@ export function AppShell() {
         settingsHref={ACCOUNT_HREF}
         helpLinks={[{ id: 'developer', label: 'Developer docs', href: 'https://developer.worksuitecloud.com/' }]}
         userMenu={{ rows: { security: { href: ACCOUNT_HREF }, settings: { href: SETTINGS_HREF, allowed: can('settings.view') }, help: { href: 'https://developer.worksuitecloud.com/' } } }}
+        launcher={{ fallbackApps: [selfApp()] }}
         hide={staff || user?.role === 'customer' ? ['organization'] : ['organization', 'launcher']}
         breadcrumbs={item && item.to !== '/' ? <Breadcrumbs items={[{ label: item.section }, { label: item.label }]} /> : undefined}
       >

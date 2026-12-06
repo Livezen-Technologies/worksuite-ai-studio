@@ -16,7 +16,7 @@ items:
     status: planned
     links: []
   - id: AIS-launcher-me-apps
-    title: "Customer launcher from me/apps (needs a server-side OneAuth token and OneAuth accepting app tokens; owner decision pending); delete layout/customerFallback.ts then"
+    title: "Customer launcher from me/apps with the person's OneAuth token (needs AI Studio to hold one, i.e. SSO-ONEAUTH; at+jwt resolved by worksuite-cloud #201)"
     area: Platform
     priority: P2
     target: 1.52.0
