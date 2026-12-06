@@ -210,8 +210,8 @@ final class AuthSessionTest extends CIUnitTestCase
         // The cookie alone authenticates reads; a write also needs the X-AIStudio-Web header (CSRF).
         service('superglobals')->setCookie('aistudio_access', $c->getValue());
         try {
-            $this->get('api/auth/profile')->assertStatus(200);
-            $this->withBodyFormat('json')->post('api/auth/logout', [])->assertStatus(403);
+            $this->withHeaders([])->get('api/auth/profile')->assertStatus(200);
+            $this->withHeaders([])->withBodyFormat('json')->post('api/auth/logout', [])->assertStatus(403);
             $out = $this->withHeaders(['X-AIStudio-Web' => '1'])->withBodyFormat('json')->post('api/auth/logout', []);
         } finally {
             service('superglobals')->setCookieArray([]);
