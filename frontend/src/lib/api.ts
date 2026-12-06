@@ -13,27 +13,31 @@ export class ApiError extends Error {
   }
 }
 
-const ACCESS = 'aistudio.access';
-/** Non-secret hint that a refresh cookie was issued, so a reload knows to try restoring the session. */
+/** Non-secret hint that this browser was signed in, so a reload knows to try restoring the session. */
 const HINT = 'aistudio.session';
-/** Pre-cookie builds kept the 14-day refresh token here; drop it for upgrading users. */
-const LEGACY_REFRESH = 'aistudio.refresh';
-write(LEGACY_REFRESH, null);
+/** Older builds kept the access JWT (and before that the refresh token) here; drop them for upgrading users. */
+const LEGACY = ['aistudio.access', 'aistudio.refresh'];
+LEGACY.forEach((k) => write(k, null));
+
+/** Sent on every call: the server answers sign-ins with HttpOnly cookies only, and it proves a cookie write is ours (CSRF). */
+export const WEB_HEADER = 'X-AIStudio-Web';
 
 /**
- * The access token (1 h) stays in localStorage so reloads and other tabs keep working. The refresh
- * token is never readable by script: the server keeps it in the HttpOnly `aistudio_refresh` cookie
- * (Path=/api/auth), so an XSS cannot walk off with a 14-day credential.
+ * No token is readable by script (roadmap SSO-ONEAUTH): the server keeps the access JWT in the HttpOnly
+ * `aistudio_access` cookie (Path=/api) and the refresh JWT in `aistudio_refresh` (Path=/api/auth). Page script
+ * only knows whether it believes it is signed in.
  */
+let signedIn = false;
 export const tokens = {
-  get access() { return read(ACCESS); },
-  /** True when this browser was signed in, i.e. a refresh cookie may exist. */
+  /** True once a session is known in this tab (no token: the cookie is HttpOnly). */
+  get access() { return signedIn; },
+  /** True when this browser was signed in, i.e. session cookies may exist. */
   get hasSession() { return Boolean(read(HINT)); },
-  set(access: string | null) {
-    write(ACCESS, access);
-    if (access) write(HINT, '1');
+  set(on: boolean | string | null) {
+    signedIn = Boolean(on);
+    if (signedIn) write(HINT, '1');
   },
-  clear() { write(ACCESS, null); write(HINT, null); },
+  clear() { signedIn = false; write(HINT, null); },
 };
 
 function read(k: string): string | null {
@@ -49,19 +53,17 @@ export function setSessionExpiredHandler(fn: () => void) { onSessionExpired = fn
 
 let refreshing: Promise<boolean> | null = null;
 
-/** POST /api/auth/refresh with the HttpOnly cookie (no token in the body); one in flight at a time. */
+/** POST /api/auth/refresh with the HttpOnly cookie; the new access JWT comes back as a cookie too. One in flight at a time. */
 export async function refreshAccess(): Promise<boolean> {
   refreshing ??= fetch('/api/auth/refresh', {
     method: 'POST',
     credentials: 'same-origin',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json', [WEB_HEADER]: '1' },
     body: '{}',
   })
-    .then(async (r) => {
-      if (!r.ok) return false;
-      const body = await r.json();
-      tokens.set(body?.data?.access_token ?? null);
-      return Boolean(body?.data?.access_token);
+    .then((r) => {
+      tokens.set(r.ok);
+      return r.ok;
     })
     .catch(() => false)
     .finally(() => { refreshing = null; });
@@ -97,8 +99,8 @@ export async function authFetch(path: string, init: RequestInit & { query?: Quer
   const go = () => {
     const headers = new Headers(init.headers);
     if (!headers.has('Accept')) headers.set('Accept', 'application/json');
-    if (tokens.access) headers.set('Authorization', `Bearer ${tokens.access}`);
-    return fetch(url(path, init.query), { ...init, headers });
+    headers.set(WEB_HEADER, '1');
+    return fetch(url(path, init.query), { ...init, headers, credentials: 'same-origin' });
   };
   let res = await go();
   if (res.status === 401 && !path.startsWith('/auth/')) {

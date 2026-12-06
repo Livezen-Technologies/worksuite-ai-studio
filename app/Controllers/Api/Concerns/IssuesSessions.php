@@ -7,8 +7,13 @@ use App\Models\UserModel;
 use App\Services\JwtService;
 
 /**
- * Issues a signed-in session (JSON tokens + the HttpOnly refresh cookie). Shared by sign-in
- * (AuthController) and the self-service password change (SecurityController).
+ * Issues a signed-in session. Shared by sign-in (AuthController) and the self-service password change
+ * (SecurityController).
+ *
+ * The browser (requests carrying `X-AIStudio-Web: 1`) gets the session only as HttpOnly cookies: the access JWT in
+ * `aistudio_access` (Path=/api, SameSite=Lax) and the refresh JWT in `aistudio_refresh` (Path=/api/auth,
+ * SameSite=Strict); no token is in the JSON, so none reaches page script, localStorage or sessionStorage
+ * (roadmap SSO-ONEAUTH, BFF). API clients without that header still get the tokens in the body.
  */
 trait IssuesSessions
 {
@@ -32,6 +37,32 @@ trait IssuesSessions
         ]);
     }
 
+    /**
+     * Set (or, with $maxAge < 0, clear) the HttpOnly access cookie the web app is authenticated by (Path=/api).
+     * Writes carried by this cookie must also send `X-AIStudio-Web: 1` (JwtAuthFilter, CSRF).
+     */
+    protected function accessCookie(string $value, int $maxAge): void
+    {
+        $secure = $this->request->isSecure() || ENVIRONMENT === 'production';
+        $this->response->setCookie([
+            'name'     => AuthController::ACCESS_COOKIE,
+            'value'    => $value,
+            'expire'   => $maxAge < 0 ? -1 : $maxAge,
+            'path'     => '/api',
+            'prefix'   => '',
+            'domain'   => '',
+            'secure'   => $secure,
+            'httponly' => true,
+            'samesite' => 'Lax',
+        ]);
+    }
+
+    /** The request comes from the AI Studio web app (tokens go only into HttpOnly cookies). */
+    protected function fromWebApp(): bool
+    {
+        return $this->request->getHeaderLine(AuthController::WEB_HEADER) === '1';
+    }
+
     /** Issue access + refresh tokens for a fully signed-in user. */
     protected function session(int $userId, string $message, array $extra = [])
     {
@@ -42,14 +73,20 @@ trait IssuesSessions
         $jwt  = new JwtService();
         $refresh = $jwt->generateRefreshToken($userId, (int) ($full['token_version'] ?? 0));
         $this->refreshCookie($refresh, (new JwtService())->refreshTtl());
+        $access = $jwt->generateAccessToken([
+            'id' => $full['id'], 'email' => $full['email'], 'name' => $full['name'],
+            'role' => $full['role'] ?? 'viewer', 'token_version' => $full['token_version'] ?? 0,
+        ]);
+        $this->accessCookie($access, $jwt->accessTtl());
+        $this->response->setHeader('Cache-Control', 'no-store');
+        if ($this->fromWebApp()) {
+            return $this->ok(['user' => $full, 'expires_in' => $jwt->accessTtl()] + $extra, $message);
+        }
 
         return $this->ok([
             'user'          => $full,
-            'access_token'  => $jwt->generateAccessToken([
-                'id' => $full['id'], 'email' => $full['email'], 'name' => $full['name'],
-                'role' => $full['role'] ?? 'viewer', 'token_version' => $full['token_version'] ?? 0,
-            ]),
-            // Still returned for API clients; the web app keeps only the HttpOnly cookie.
+            'access_token'  => $access,
+            // For API clients only; the web app keeps both tokens in HttpOnly cookies.
             'refresh_token' => $refresh,
             'token_type'    => 'Bearer',
             'expires_in'    => $jwt->accessTtl(),

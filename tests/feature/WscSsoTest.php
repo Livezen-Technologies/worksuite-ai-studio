@@ -730,15 +730,15 @@ final class WscSsoTest extends CIUnitTestCase
         $setup->assertStatus(403);
     }
 
-    public function testPolicyRequiredKeepsBreakGlassAndNeverLinkedAccounts(): void
+    public function testPolicyRequiredKeepsOnlyTheBreakGlassAccountsAndAuditsThem(): void
     {
         $this->freshEmails(['wsc_sub' => 'staff:3']);
         $this->useOidc(['policy' => 'oneauth_required', 'breakglass' => 'someone@example.com, ' . strtoupper($this->admin)]);
         $this->login()->assertStatus(200);                                   // break-glass (any letter case)
-        $this->login($this->viewer, 'viewer pass')->assertStatus(200); // never linked (no wsc_sub)
+        $this->assertGreaterThan(0, $this->db->table('audit_logs')->like('action', 'break-glass')->countAllResults(), 'every break-glass use is audited');
+        $this->login($this->viewer, 'viewer pass')->assertStatus(403); // never linked: WorkSuite ID links it (no second emergency path)
         $this->useOidc(['policy' => 'oneauth_required']);
-        $this->login()->assertStatus(403);
-        $this->login($this->viewer, 'viewer pass')->assertStatus(200);
+        $this->login()->assertStatus(403);                                   // WSC_SSO_BREAKGLASS empty by default: off
     }
 
     public function testRequiredPolicyNeedsOneAuthConfigured(): void

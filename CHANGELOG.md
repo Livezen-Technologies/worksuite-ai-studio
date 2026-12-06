@@ -3,6 +3,19 @@
 All notable changes to WorkSuite AI Studio (formerly OllamaHub) are documented here. Each release is
 also published as a post on the public blog.
 
+## [Unreleased]
+
+### Changed
+
+- The web app's session is HttpOnly cookies only (roadmap SSO-ONEAUTH): the access JWT moved from localStorage to the `aistudio_access` cookie (Path=/api, SameSite=Lax, Secure in production) next to the refresh cookie. Requests from the web app send `X-AIStudio-Web: 1`; sign-in and refresh then answer without tokens in the body, and cookie-carried writes without the header are refused (CSRF). API clients (Bearer) are unchanged. Old `aistudio.access` copies are removed from browsers.
+- One emergency admin path: `WSC_SSO_BREAKGLASS` (staff, off while empty, every use audited). Under `oneauth_required` never-linked staff and customer accounts no longer keep password sign-in; `AISTUDIO_ONEAUTH_BREAKGLASS` is retired (ignored, logged).
+- `/login` under `WSC_SSO_POLICY=oneauth_required`: the password form sits behind "Emergency administrator sign-in" with an audit notice; no passkey button.
+- Security: sign-in return targets reject control characters and spaces (a tab/newline open redirect).
+
+### Added
+
+- Release tooling on main: `tools/wsrel`, `release.config.json` (unit, integration, build, e2e, lint, typecheck, standards, deps_audit, secret_scan, security), `INTRODUCTION.md`, PHPUnit security suite. Taken without the WorkSuite UI 0.3.0 change.
+
 ## [1.50.0] — 2026-12-06 — The sidebar footer (admin-shell 0.1.12)
 
 `@worksuite/admin-shell` 0.1.9 → 0.1.12 (`frontend/vendor/worksuite-admin-shell-0.1.12.tgz`).
