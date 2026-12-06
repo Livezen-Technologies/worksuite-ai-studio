@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/Livezen-Technologies/worksuite-devstack/main/packages/wsrel/schema/release-config.schema.json",
+  "app": "worksuite-ai-studio",
+  "name": "WorkSuite AI Studio",
+  "repository": "https://github.com/Livezen-Technologies/worksuite-ai-studio",
+  "versionSource": { "file": "VERSION" },
+  "alsoVersionFiles": [],
+  "bumpCommand": null,
+  "changelog": { "file": "CHANGELOG.md", "style": "keepachangelog" },
+  "roadmap": { "file": "roadmap.yaml", "render": "docs/roadmap.md" },
+  "build": { "numberFrom": "counter", "offset": 0 },
+  "checks": {
+    "unit": {
+      "cmd": "cd frontend && npx vitest run --exclude \"src/**/*.integration.test.tsx\"",
+      "required": true,
+      "description": "Frontend Vitest + Testing Library: shell navigation, launcher registry, AppShell render (staff and customer, no billing card), pages."
+    },
+    "integration": {
+      "cmd": "cd frontend && npx vitest run src/App.integration.test.tsx",
+      "required": true,
+      "description": "The whole app (AuthProvider, routes, WorkSuite UI shell) against a fake AI Studio API: customer and staff journeys."
+    },
+    "api": {
+      "cmd": "composer install --no-interaction --no-progress && vendor/bin/phpunit --no-coverage",
+      "required": false,
+      "why": "Backend PHPUnit (CodeIgniter 4); CI runs it with MySQL 8. Unchanged by the UI migration."
+    },
+    "build": { "cmd": "cd frontend && npm run build", "required": true },
+    "e2e": {
+      "cmd": "cd frontend && npx playwright test",
+      "required": true,
+      "description": "Playwright journeys and axe WCAG 2.2 AA in light, dark and RTL on phone 412x915, tablet 834 and desktop 1440 against the built app (run after build), APIs answered by page.route."
+    },
+    "lint": { "cmd": "cd frontend && npm run lint", "required": true },
+    "typecheck": { "cmd": "cd frontend && npm run typecheck", "required": true },
+    "standards": { "cmd": "node scripts/check-standards.mjs frontend/src", "required": true },
+    "deps_audit": { "cmd": "cd frontend && npm audit --omit=dev --audit-level=high", "required": true },
+    "secret_scan": { "builtin": true, "required": true }
+  },
+  "environments": ["production"],
+  "tests": { "testGlobs": ["frontend/e2e/**", "frontend/src/**/*.test.ts", "frontend/src/**/*.test.tsx", "tests/**"] }
+}

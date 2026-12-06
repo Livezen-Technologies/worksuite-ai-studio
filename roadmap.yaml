@@ -1,0 +1,37 @@
+# WorkSuite AI Studio roadmap. docs/roadmap.md is generated from this file (node tools/wsrel/wsrel.mjs roadmap render).
+items:
+  - id: AIS-wsui-030
+    title: "WorkSuite UI 0.3.0: AppShell (Admin / Console), Settings at the rail foot, release standard and test gate"
+    area: Platform
+    priority: P1
+    target: 1.51.0
+    status: in_progress
+    links: []
+  - id: SSO-ONEAUTH
+    title: "OneAuth as the only sign-in: retire the app-owned password / MFA / passkey login after linking or migrating local users"
+    area: Platform
+    priority: P1
+    target: 1.52.0
+    status: planned
+    links: []
+  - id: AIS-launcher-me-apps
+    title: "Customer launcher from me/apps (needs a server-side OneAuth token and OneAuth accepting app tokens; owner decision pending); delete layout/customerFallback.ts then"
+    area: Platform
+    priority: P2
+    target: 1.52.0
+    status: planned
+    links: []
+  - id: AIS-kit-components
+    title: "Pages onto kit components (DataTable, PageHeader, forms) and semantic tokens instead of components/ui and palette classes"
+    area: UI
+    priority: P2
+    target: 1.53.0
+    status: planned
+    links: []
+  - id: AIS-i18n
+    title: "Every visible string through useT(), English and Arabic complete"
+    area: UI
+    priority: P2
+    target: 1.53.0
+    status: planned
+    links: []

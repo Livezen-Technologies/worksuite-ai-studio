@@ -1,31 +1,24 @@
-import { describe, expect, it, vi } from 'vitest';
-import { FALLBACK_APPS, fetchLauncherApps, isStaff } from './launcher';
-import { FALLBACK_APPS as SHARED_APPS } from '@worksuite/admin-shell';
+import { describe, expect, it } from 'vitest';
+import { STAFF_FEED, isStaff, registryFor } from './launcher';
+import { CUSTOMER_FALLBACK_APPS } from './customerFallback';
 
-const json = (v: unknown) => new Response(JSON.stringify(v), { status: 200 });
-
-describe('launcher feed (shared reader)', () => {
-  it('keeps valid https apps and drops the rest, AI Studio always included', async () => {
-    const apps = await fetchLauncherApps(vi.fn().mockResolvedValue(json({ apps: [
-      { id: 'a', name: 'A', url: 'https://a.example/', icon: 'https://a.example/i.svg' },
-      { id: 'b', name: 'B', url: 'javascript:alert(1)' },
-      { id: 'c', name: 'C', url: 'https://c.example/', icon: 'http://insecure/i.svg' },
-    ] })));
-    expect(apps.map((a) => a.id)).toEqual(['a', 'c', 'aistudio']);
-    expect(apps[1]?.icon).toBeUndefined();
-    // admin-shell 0.1.8: a known tile always gets its embedded icon.
-    expect(apps[2]?.icon).toMatch(/^data:image\/svg\+xml/);
+describe('launcher registry', () => {
+  it('staff (AI Studio admins) read the anonymous staff feed', () => {
+    expect(registryFor('super_admin')).toEqual({ url: STAFF_FEED });
+    expect(registryFor('admin')).toEqual({ url: 'https://account.worksuitecloud.com/launcher/v1/apps' });
   });
-  it('falls back to the shared built-in tiles (13 from admin-shell 0.1.10: Meet) on errors and non-200', async () => {
-    expect(FALLBACK_APPS).toHaveLength(SHARED_APPS.length);
-    for (const a of FALLBACK_APPS) expect(a.icon, a.id).toMatch(/^data:image\/svg\+xml/);
-    expect((await fetchLauncherApps(vi.fn().mockRejectedValue(new Error('offline')))).length).toBe(SHARED_APPS.length);
-    expect((await fetchLauncherApps(vi.fn().mockResolvedValue(new Response('', { status: 503 })))).length).toBe(SHARED_APPS.length);
+  it('customers get exactly the five customer tiles, never the staff feed', () => {
+    expect(registryFor('customer')).toBe(CUSTOMER_FALLBACK_APPS);
+    expect(CUSTOMER_FALLBACK_APPS.map((a) => [a.id, a.url])).toEqual([
+      ['smtp', 'https://smtp.worksuitecloud.com/'],
+      ['mail', 'https://mail.worksuitecloud.com/app/'],
+      ['domain', 'https://domain.worksuitecloud.com/'],
+      ['iot-portal', 'https://iot.worksuitecloud.com/'],
+      ['aistudio-portal', 'https://aistudio.worksuitecloud.com/'],
+    ]);
+    for (const a of CUSTOMER_FALLBACK_APPS) expect(a.icon, a.id).toBeTruthy();
   });
-  it('built-in list includes AI Studio, under Products', () => {
-    expect(FALLBACK_APPS.find((a) => a.id === 'aistudio')).toMatchObject({ url: 'https://aistudio.worksuitecloud.com/', group: 'Products' });
-  });
-  it('is for admins only', () => {
+  it('staff are admins only', () => {
     expect([isStaff('super_admin'), isStaff('admin'), isStaff('viewer'), isStaff(undefined)]).toEqual([true, true, false, false]);
   });
 });

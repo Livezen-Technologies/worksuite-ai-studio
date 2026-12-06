@@ -1,0 +1,597 @@
+{
+  "schemaVersion": 1,
+  "app": "worksuite-ai-studio",
+  "version": "1.50.0",
+  "build": null,
+  "date": "2026-12-06",
+  "commit": "469882adce3c5064a51d72d45d209ca421982b48",
+  "previous": null,
+  "changes": [
+    {
+      "type": "changed",
+      "summary": "The sidebar footer (admin-shell 0.1.12): Settings at the foot of the rail. Full notes in docs/CHANGELOG-history.md.",
+      "prs": [],
+      "commits": []
+    }
+  ],
+  "roadmap": [],
+  "commits": [
+    {
+      "sha": "469882adce3c5064a51d72d45d209ca421982b48",
+      "subject": "1.50.0: admin-shell 0.1.12 sidebar footer (Settings) (#29)"
+    },
+    {
+      "sha": "b9cc24ff7b940e76d95cc1f1bb1cd66e48410cdc",
+      "subject": "Merge pull request #28 from Livezen-Technologies/feature/dataset-audio-playback"
+    },
+    {
+      "sha": "fc30c88668ec30131dbc8fc67657c8d533bda7d5",
+      "subject": "1.49.0: play a speech row's recording on the dataset screen"
+    },
+    {
+      "sha": "a0304e568588746a1e8f90879091206004e8a3e8",
+      "subject": "Merge pull request #26: shared profile menu (1.48.0)"
+    },
+    {
+      "sha": "afd558eb310e6b21fbfd12ab51a1949580a3032b",
+      "subject": "Merge main into profile-menu; renumber to 1.48.0"
+    },
+    {
+      "sha": "58154303d2552155283d55aa07949beff515f6c4",
+      "subject": "Re-pin admin-shell 0.1.9 from its final head (tone, compact, attention, row badges)"
+    },
+    {
+      "sha": "0210c5184d8c9b6ddb0010ec1d4b8f9ce6bea5f3",
+      "subject": "Merge pull request #27 from Livezen-Technologies/claude/2fa-setup-qr"
+    },
+    {
+      "sha": "642926eff313fbb86eba5c90b98e7afd57fc9a27",
+      "subject": "Lockfile: integrity of the re-packed admin-shell 0.1.9"
+    },
+    {
+      "sha": "fa437159ae012c2c66e4bd8bed962575c9995d30",
+      "subject": "Re-pin admin-shell 0.1.9 from its final head (89cf227: translatable strings, extra slot)"
+    },
+    {
+      "sha": "e8662a49e7da3c631db2a89164a79cf1b011d2cb",
+      "subject": "1.47.0: two-factor set-up with a QR code, a new key on demand, recovery codes confirmed"
+    },
+    {
+      "sha": "bb770a061df217cd740b411f5d76ae0ef7177263",
+      "subject": "1.47.0: the shared profile menu (admin-shell 0.1.9); one theme control"
+    },
+    {
+      "sha": "f51b702f67f16ce08f2b6f644650a9d283dc1f42",
+      "subject": "Merge pull request #25 from Livezen-Technologies/shell-0.1.7"
+    },
+    {
+      "sha": "c7602dcdd32f56535e4d2493f5d6e6aed7a922a3",
+      "subject": "Pin admin-shell 0.1.8: embedded launcher icons, one icon style, rail metrics"
+    },
+    {
+      "sha": "aed16409d0b7cfd4089871e65e87ddc91fdb49de",
+      "subject": "1.46.0: admin-shell 0.1.7, shared launcher and sections; fix the Catalogue case clash"
+    },
+    {
+      "sha": "cd94fc3825b83c9f0d55a34565d2b32168f539eb",
+      "subject": "Merge pull request #24 from Livezen-Technologies/claude/f6-auth-kit"
+    },
+    {
+      "sha": "a22b1f9ac05f3da2fe34beabb816fcd3c3eca53d",
+      "subject": "1.45.0: sign-in on the unified WorkSuite auth kit (F6)"
+    },
+    {
+      "sha": "395ed569e63828c7be29c06df98b0efa00cd12c5",
+      "subject": "Merge pull request #23 from Livezen-Technologies/claude/admin-shell-layout"
+    },
+    {
+      "sha": "d573912ebb6cfd560b85783a96075a8c254984a1",
+      "subject": "AI Studio: admin-shell v0.1.5 (controlled Cmd-K palette for the phone search button)"
+    },
+    {
+      "sha": "f4c4eff7757ba45956e850c85c7b50dbcf6f9721",
+      "subject": "1.44.0: the shared WorkSuite admin layout (@worksuite/admin-shell v0.1.3)"
+    },
+    {
+      "sha": "96e081eef1ac1647b08a3be1a25cf2ace9fa27cb",
+      "subject": "Merge pull request #22 from Livezen-Technologies/claude/sso-phase-c-customers"
+    },
+    {
+      "sha": "fd032248174b954ace60cc2ce93e5636f627dd91",
+      "subject": "1.43.0: SSO Phase C - customers continue with WorkSuite ID (off by default)"
+    },
+    {
+      "sha": "60896fec0c28a417e061d69d4e83a29642cc9aef",
+      "subject": "Merge pull request #21 from Livezen-Technologies/claude/sso-launcher-login"
+    },
+    {
+      "sha": "38eca011e9ce01efa9d7a2206599843e262715d0",
+      "subject": "Merge main into claude/sso-launcher-login (renumber to 1.42.0)"
+    },
+    {
+      "sha": "113f715823ac6f65909ab4c3d9a2facf6bfe77d7",
+      "subject": "Merge pull request #20 from Livezen-Technologies/claude/apim-gateway-step2"
+    },
+    {
+      "sha": "1507ee2d0ddd983bb1e51c5399291171081f0363",
+      "subject": "Merge main into claude/apim-gateway-step2"
+    },
+    {
+      "sha": "f3095844bf8edfd3d94b3cc410c329c7b7122b21",
+      "subject": "Launcher sign-in: OIDC third-party-initiated login on the WSC start route (1.41.0)"
+    },
+    {
+      "sha": "601a1bb965d01a41005da46578d53cb21c0d544e",
+      "subject": "Merge pull request #19 from Livezen-Technologies/claude/sso-phase-b"
+    },
+    {
+      "sha": "f9fe0f976a9f5820640acd7bb72572c4c5c866e7",
+      "subject": "1.41.0: trust the WorkSuite API Gateway assertion, off by default (APIM STEP 2)"
+    },
+    {
+      "sha": "8bee062249d5fea33a9b0a7c836386c191959162",
+      "subject": "1.40.0: SSO Phase B — issuer switch, accepted issuers, back-channel logout, WSC_SSO_POLICY"
+    },
+    {
+      "sha": "5ac945749cb67f1d9d30d379901af7c2f27e16fa",
+      "subject": "Merge pull request #18 from Livezen-Technologies/docs/worksuitecloud-link"
+    },
+    {
+      "sha": "814f539b969fdef9fcb31322f5ce1b82ed620dd1",
+      "subject": "README: link to the WorkSuite AI Studio page on worksuitecloud.com"
+    },
+    {
+      "sha": "f87040184560f9eded238a0abf48f387be594bab",
+      "subject": "1.39.1: API Keys/Logs 404 (/api prefix check), empty-state text in tables"
+    },
+    {
+      "sha": "45283f6799759ef5408cab673ce43e598f5f8759",
+      "subject": "Merge pull request #17 from Livezen-Technologies/claude/wsc-admin-sync"
+    },
+    {
+      "sha": "9db44ad46e75d00fd26565644ff73eb684fc7ed6",
+      "subject": "Tests: users fixtures carry managed_by_wsc"
+    },
+    {
+      "sha": "5e8fd11fb04f32ed3dcf303ac01477e11dc50741",
+      "subject": "1.39.0: admin account sync with WorkSuite Cloud + auto sign-in"
+    },
+    {
+      "sha": "4aacbe228ad04374de4bc28b1d4c95400c557507",
+      "subject": "Merge pull request #16 from Livezen-Technologies/claude/staff-sso"
+    },
+    {
+      "sha": "837d3369786da0d44ead2102d03df8cd6fa06a1c",
+      "subject": "Sign in with WorkSuite Cloud for admins + 9-dot apps launcher (1.38.0)"
+    },
+    {
+      "sha": "e5788f6dfcf84e01e920b1dc6402f30fa4ac68c8",
+      "subject": "AI platform: API keys, GPU nodes, model registry, OpenAI-compatible gateway, speech in and out, audit fixes; release 1.37.0 (#15)"
+    },
+    {
+      "sha": "83d5939b72e269b7ab9865549f7476da2ebce219",
+      "subject": "Fix low gaps from the second audit; add LICENSE; release 1.28.3 (#14)"
+    },
+    {
+      "sha": "cb86d2055383dc52aff203824c9a5f3098ca445d",
+      "subject": "Fix medium gaps from the second audit; release 1.28.2 (#13)"
+    },
+    {
+      "sha": "0182768e585c8ef1fe46f9c64784c53c979df647",
+      "subject": "Fix high gaps from the second audit; release 1.28.1 (#12)"
+    },
+    {
+      "sha": "9b59de28d27b54a84507e5e5c8b980a411d21efa",
+      "subject": "Split the seven largest frontend pages into folders (#11)"
+    },
+    {
+      "sha": "916706c2554e84dc46e5c456d65baaecc89c96da",
+      "subject": "Fix low audit gaps; release 1.28.0 (#10)"
+    },
+    {
+      "sha": "5beee028f5dcf7a0ead42a8d93cd67fbd85e5258",
+      "subject": "Fix medium audit gaps: uploads, audit trail, queries, ops hardening (#9)"
+    },
+    {
+      "sha": "4c182928daed9f575cc0c1dee43d2dc2c678a0e5",
+      "subject": "Fix critical and high audit gaps: auth, deploy, CI, hardening (#8)"
+    },
+    {
+      "sha": "066757f2d10f2805ac922d6d26e289e112df4498",
+      "subject": "Rebrand remaining OllamaHub names to WorkSuite AI Studio (#7)"
+    },
+    {
+      "sha": "d67b6b0f77d6c101ae5a4b4e2d7d9c2112a1a21b",
+      "subject": "Add MCP server for Claude/ChatGPT; rebuild frontend (#6)"
+    },
+    {
+      "sha": "61a14302c33bf3b64cd2efcdf152c74faa989bed",
+      "subject": "Polish shared UI components to match the new admin style (#5)"
+    },
+    {
+      "sha": "e36365cbfeb204929caf97d3ce65665da3b540bc",
+      "subject": "Redesign admin shell: dark header, icon rail, section panel, full-width pages (#4)"
+    },
+    {
+      "sha": "e9f5ae93d4df77fa16bf2d70ad3dc3eb4547b8f3",
+      "subject": "Polish admin scrollbars for light and dark mode (#3)"
+    },
+    {
+      "sha": "1c737d35f099e3743b17f3c08ad79a8bce5a24c6",
+      "subject": "One-click database restore with a safety backup first, Super Admin only (1.27.0)"
+    },
+    {
+      "sha": "fadf505356dce68819d559af0d15af495196083d",
+      "subject": "Model builder part 4: table models — classic ML on a CSV, served with /api/v1/predict (1.26.0)"
+    },
+    {
+      "sha": "408290c61312662af79f40eaefb9be66a41274d8",
+      "subject": "Storage: VPS port offset on the base driver so the heartbeat can load it (1.25.1)"
+    },
+    {
+      "sha": "0af4f97f9704b350cab2c65295f7aca212dafb91",
+      "subject": "Storage part 3: VPS nodes over the tunnel, database backups, off-site copies (1.25.0)"
+    },
+    {
+      "sha": "ff3f53c36ec8110fdc679c3cabb7f3b93e23fedf",
+      "subject": "Storage sync: queue a top-up copy only when another eligible node exists (1.24.1)"
+    },
+    {
+      "sha": "96c677a2428b2e58e7339b7c18e3d951d3e0d38e",
+      "subject": "Storage part 2: files across nodes, policies, replicas, failover, draining (1.24.0)"
+    },
+    {
+      "sha": "8a214b76b1eba41d83192d5d934a0397bdb76015",
+      "subject": "Storage nodes part 1: local, mounted and S3 nodes with lifecycle, health checks, alert rules and allocations"
+    },
+    {
+      "sha": "2d0d0c478f037887df335e7c638ced84620483f8",
+      "subject": "Custom speech models from your recordings; an AI model training page"
+    },
+    {
+      "sha": "4ad083bf6ec8a17a2fe9ecc0f11d158882e6c51d",
+      "subject": "The original WorkSuite logo and icons; even sampling under a row cap"
+    },
+    {
+      "sha": "13de94457894dd1de0095fc22c5b484667d0f721",
+      "subject": "Text classifiers: train on any node, served by the new ML service, with a Try box and /api/v1/classify"
+    },
+    {
+      "sha": "69bfc97c39b15b81949d9826c3bee7eb779e6ca0",
+      "subject": "Rebuild so the blog includes the 1.20.0 release"
+    },
+    {
+      "sha": "32002e32e24a8fe11d9b98c049dad51655209baa",
+      "subject": "A public website for AI Studio: home, pricing, company, blog and a Radiant sign-in"
+    },
+    {
+      "sha": "6b53723eb27beb8c683b205cc698262ec507f6c5",
+      "subject": "Create a custom LLM: train on a node, build GGUF and add to Ollama on the server"
+    },
+    {
+      "sha": "b0a1810defc57bb58d1427715aa61bb5353de883",
+      "subject": "Benchmark script in the repo; numbers model note carries its benchmark result"
+    },
+    {
+      "sha": "1d86f80044bfbaf660e9072aecb0e7f3104aeb43",
+      "subject": "Node speech: agent no longer hangs; GPU self-test with CPU fallback"
+    },
+    {
+      "sha": "08d85cfd2e488c8c89edce800fcd3994eae94b2e",
+      "subject": "Lower speech latency: preloaded models, parallel transcriptions, faster first piece"
+    },
+    {
+      "sha": "6991705b097e4d6925103331b4b11f4c5c1ceb49",
+      "subject": "Every node in Run on; CPU nodes run speech too"
+    },
+    {
+      "sha": "a9266bccdb5cb3cabe22c96c05d196c72093e300",
+      "subject": "Speech to text on GPU nodes, with Run on choice and fallback"
+    },
+    {
+      "sha": "43655e5e86fc29feb0302ed7a775356df74d131f",
+      "subject": "The Whisper numbers fine-tune is selectable on the Speech page"
+    },
+    {
+      "sha": "3ddcf4a2f35b159e9a3c895c3bd9036a9f94791f",
+      "subject": "Large training results upload in pieces; retry uploads a finished result"
+    },
+    {
+      "sha": "9a28358af15ddefdf9510f226242d75797dfa36c",
+      "subject": "Multi-GPU training no longer floods GPU 0; full traceback on failure"
+    },
+    {
+      "sha": "c72b5ef6f0f5679dd93344fe0ac016986e394423",
+      "subject": "Whisper fine-tune fits a 16 GB GPU; settings and failure reason on the job"
+    },
+    {
+      "sha": "d0486299a771636c1b4dc720f259df745956e150",
+      "subject": "Full-window training view"
+    },
+    {
+      "sha": "1929d101e21bb0f3979f6ca03c1a084152665905",
+      "subject": "Tunnel-aware health scores; training agent prefers conda"
+    },
+    {
+      "sha": "625919ac04eb01a063fbe1fbba05e9e18fda5081",
+      "subject": "Servers summary counts every GPU"
+    },
+    {
+      "sha": "8cc8f8864810f22804a4ec9ffccc520a03c3bb64",
+      "subject": "Training agent fixes; training uses every GPU on a node"
+    },
+    {
+      "sha": "7243396081306ddd750805cd8e73d38b92c1a16e",
+      "subject": "Training agent works with conda"
+    },
+    {
+      "sha": "de82e251d88bc6d291518770b8861b75fa7b8f6f",
+      "subject": "Administrators can place jobs without an allocation"
+    },
+    {
+      "sha": "d1417cd2e49a058b2eb25d9d04b7eb7f65376fb3",
+      "subject": "Automated training: pipelines and node training agents"
+    },
+    {
+      "sha": "9a2f77ac214314aee2d3ce939dc755787d85595a",
+      "subject": "Training jobs that run on a node and bring their model back"
+    },
+    {
+      "sha": "25b31960b20049005929fd25ec7286d18bb1c31f",
+      "subject": "Disable a node any time; CUDA cores per server; enrolment env answers 201"
+    },
+    {
+      "sha": "47b3995d50d87113f344153ba74cc299ed565120",
+      "subject": "Rebuild frontend bundle"
+    },
+    {
+      "sha": "5ab1d5fc5ea99964e006c313fcd524b17af0fb26",
+      "subject": "Sign in with passkeys; two-factor with an authenticator app"
+    },
+    {
+      "sha": "145abed0382114e20d56b3ab978c26c16ceaeaab",
+      "subject": "Training: live progress, ETA, machine stats, loss chart and logs"
+    },
+    {
+      "sha": "d2b38984a87a6b8b9c88d5f0f2bb6d939a6f0af5",
+      "subject": "Live node metrics on Monitoring; node app 1.0.1"
+    },
+    {
+      "sha": "95c2f9cd4f6631097bd3cf5e3407acfdb8dc0127",
+      "subject": "Node app workflow: allow it to create the draft release"
+    },
+    {
+      "sha": "5dc45825d8c2becd561fd95c8aa0003db3011904",
+      "subject": "Servers: CPU cores and CUDA cores cards"
+    },
+    {
+      "sha": "385e951774918a628d4a69536e5c135894222628",
+      "subject": "Add user training portal and compute allocations"
+    },
+    {
+      "sha": "dfb2daa2adc469e59a04b1ae85f2e92403c7f0ba",
+      "subject": "One-command Linux server install; server setup guide"
+    },
+    {
+      "sha": "2c0301da97d175992fd179444f72e754fca040dc",
+      "subject": "AI Studio Node desktop app, Node App page with downloads and guide"
+    },
+    {
+      "sha": "ea31c9e33da275b3099617a9a4d9197a99883326",
+      "subject": "Servers: fleet stat cards, per-server usage and logs"
+    },
+    {
+      "sha": "e3d5f3e698dc3d99d3f8d33f8f04ce85275a1f76",
+      "subject": "Connect Mac, Linux and Windows machines as nodes with enrolment tokens"
+    },
+    {
+      "sha": "a74cfdfa3838523990a0b3f62d994b90ea057216",
+      "subject": "Download models and datasets with an API key"
+    },
+    {
+      "sha": "c3abacafb035dfce8647c181424b862545fc5ca6",
+      "subject": "The Local models set: Whisper sizes selectable, vision models registered"
+    },
+    {
+      "sha": "87066ecc4aebdc1e4319f3bc4fcc9fe2a0411e0b",
+      "subject": "Spoken numbers become digits; honest number-accuracy metric"
+    },
+    {
+      "sha": "8c16c86cdf9951eed22d92a5db0c9c16c57d0eb9",
+      "subject": "One naming convention for datasets, with fragment merges"
+    },
+    {
+      "sha": "fe1b0a4b4675ce1cbd391379dfecc19a9023277e",
+      "subject": "Datasets organised for training: categories and a balanced mix"
+    },
+    {
+      "sha": "b8aa8deff4482548a6382b5fd361cc8565b718c1",
+      "subject": "Two-column forms use their full width again"
+    },
+    {
+      "sha": "886946837655d500df3f067d8568f0980218ef1f",
+      "subject": "Engine evaluations from the server benchmark"
+    },
+    {
+      "sha": "893bee762dd75a81833f7ba924c54022d4b5cca3",
+      "subject": "Voice input no longer waits on silence"
+    },
+    {
+      "sha": "e847f9a2383d4786cafac0bdb734536d1d76706b",
+      "subject": "AI Studio 1.8.3: bound reply length and chat CPU threads so one chat cannot starve the server"
+    },
+    {
+      "sha": "825555cbdf27f1823eb88a3ba12119912b516fd9",
+      "subject": "AI Studio 1.8.2: Chat starts with the default model; embedding models hidden from the picker"
+    },
+    {
+      "sha": "f4b8d3172e302687bcf4aa7bcb9014a7f86a19a6",
+      "subject": "AI Studio 1.8.1: voice input works in Safari, can be cancelled, explains silence"
+    },
+    {
+      "sha": "fcfeec28d4a5925377a3026668474ae784238c6e",
+      "subject": "AI Studio 1.8.0: voice input in Chat; Sinhala + English mixed speech recognition"
+    },
+    {
+      "sha": "86961fd933b5340e081dd54789fd336344f89cb6",
+      "subject": "AI Studio 1.7.0: live transcription, recording animation, captions and subtitles (SRT/VTT, video preview)"
+    },
+    {
+      "sha": "a28e225f6ae8032b2acbe2ff714faafc66eeb927",
+      "subject": "AI Studio 1.6.1: stream speech uploads to the ASR service"
+    },
+    {
+      "sha": "f89479d94e035f3ce21dcb3e05fd9d6415c15a09",
+      "subject": "AI Studio 1.6.0: Speech to Text — record or upload Sinhala audio and get the transcript"
+    },
+    {
+      "sha": "04d3be96ba2c44bcdf0385e733c6ad136bb24c60",
+      "subject": "AI Studio 1.5.7: version and changelog"
+    },
+    {
+      "sha": "3822e7413b76e3f6b29f5c93ccb810a6b2452963",
+      "subject": "AI Studio 1.5.7: Speech models section on the Models page"
+    },
+    {
+      "sha": "217e1c66ae2b1209ad62155e10ec3ba2cfbc62b3",
+      "subject": "AI Studio 1.5.6: Datasets list — no crushed columns, rights column and filter, dataset numbers"
+    },
+    {
+      "sha": "85a0914516b5c41c2606fc091b98b5d36cd712a0",
+      "subject": "AI Studio 1.5.5: spark datasets:polish — SQL clean and de-duplicate, inside and across datasets"
+    },
+    {
+      "sha": "f37db4c626a40ad425f75cc77486050a9e7eea71",
+      "subject": "AI Studio 1.5.4: stream large JSONL dataset imports"
+    },
+    {
+      "sha": "d24c05d949f64365fd9824c437a987a63aa13505",
+      "subject": "AI Studio 1.5.3: spark datasets:freeze and datasets:export for training runners"
+    },
+    {
+      "sha": "9a13169da8e14454147c65ed1bc2b4aa6d717d4a",
+      "subject": "AI Studio 1.5.2: dataset imports keep group_key so frozen splits never separate related rows"
+    },
+    {
+      "sha": "adebbd283a6502d637cfd9acd2eb235a7fcbf1b0",
+      "subject": "AI Studio 1.5.1: spark datasets:import for server-side dataset files"
+    },
+    {
+      "sha": "c7624d9b31509c3ed4e05e9bb818cf1400e68c52",
+      "subject": "Merge PR #2: AI Studio 1.5.0 — Sinhala Engine release core"
+    },
+    {
+      "sha": "e9f5abda95c546bdff833bb07b366862fc25cb61",
+      "subject": "AI Studio 1.5.0: Sinhala Engine release core (Phase 1)"
+    },
+    {
+      "sha": "a549a5510be50756ad6191634f1b14df0326f9b5",
+      "subject": "Merge PR #1 (Sinhala AI Engine backend) onto the 1.4.0 redesign as 1.5.0"
+    },
+    {
+      "sha": "3d926573b0a2530f1a1abc268acc64b60e5ffc8b",
+      "subject": "Changelog: drop the in-progress note from 1.4.0"
+    },
+    {
+      "sha": "1490b9868ddd2b512ab8ae7ba0c85ebb2320793f",
+      "subject": "AI Studio 1.4.0: WorkSuite AI Studio redesign on Tailwind CSS v4"
+    },
+    {
+      "sha": "f28f1477ce4dbeab0c27a194bb135cc96429390b",
+      "subject": "AI Studio redesign: frontend foundation (Tailwind v4 kit, WorkSuite shell, auth, API client)"
+    },
+    {
+      "sha": "b4e0d893b7a5be06dbc745ef416bc311b981535e",
+      "subject": "Add Sinhala AI Engine SRS and build/release zone (v1.4.0)"
+    },
+    {
+      "sha": "42a5ba2c098e6ad1d133c731f3589cace49d4f55",
+      "subject": "Import WorkSuite AI Studio (OllamaHub 1.3.1) from aistudio.livezentech.com"
+    }
+  ],
+  "checks": {
+    "unit": {
+      "status": "unknown",
+      "required": true,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "note": "recorded before the release gate existed"
+    },
+    "integration": {
+      "status": "unknown",
+      "required": true,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "note": "recorded before the release gate existed"
+    },
+    "api": {
+      "status": "unknown",
+      "required": false,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "note": "recorded before the release gate existed"
+    },
+    "build": {
+      "status": "unknown",
+      "required": true,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "note": "recorded before the release gate existed"
+    },
+    "e2e": {
+      "status": "unknown",
+      "required": true,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "note": "recorded before the release gate existed"
+    },
+    "lint": {
+      "status": "unknown",
+      "required": true,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "note": "recorded before the release gate existed"
+    },
+    "typecheck": {
+      "status": "unknown",
+      "required": true,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "note": "recorded before the release gate existed"
+    },
+    "standards": {
+      "status": "unknown",
+      "required": true,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "note": "recorded before the release gate existed"
+    },
+    "deps_audit": {
+      "status": "unknown",
+      "required": true,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "note": "recorded before the release gate existed"
+    },
+    "secret_scan": {
+      "status": "unknown",
+      "required": true,
+      "passed": null,
+      "failed": null,
+      "skipped": null,
+      "note": "recorded before the release gate existed"
+    }
+  },
+  "gate": null,
+  "deployments": [],
+  "seeded": true
+}

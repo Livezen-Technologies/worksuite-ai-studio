@@ -1,9 +1,8 @@
 @import "tailwindcss";
 /* The WorkSuite auth kit (copied from worksuite-cloud components/auth into src/auth-kit): scoped to .ws-auth, so it changes nothing outside the sign-in pages. */
 @import "./auth-kit/tokens.css";
-/* The shared WorkSuite admin layout (@worksuite/admin-shell): its tokens/helpers and its Tailwind classes. */
-@import "@worksuite/admin-shell/shell.css";
-@source "../node_modules/@worksuite/admin-shell/src";
+/* WorkSuite UI 0.3.0: tokens, theme and the kit's Tailwind classes (AppShell, launcher, components). */
+@import "@worksuite/react/styles.css";
 
 /* Class-based dark mode, as in WorkSuite: <html class="dark">, set before paint by index.html. */
 @custom-variant dark (&:where(.dark, .dark *));

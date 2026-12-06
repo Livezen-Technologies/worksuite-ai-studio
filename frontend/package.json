@@ -10,13 +10,15 @@
     "typecheck": "tsc -b --force",
     "test": "vitest run",
     "preview": "vite preview",
-    "dev:local": "AISTUDIO_API=http://127.0.0.1:8930 vite"
+    "dev:local": "AISTUDIO_API=http://127.0.0.1:8930 vite",
+    "lint": "eslint src e2e --max-warnings=0",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@headlessui/react": "^2.2.10",
     "@heroicons/react": "^2.2.0",
     "@tanstack/react-query": "^5.62.7",
-    "@worksuite/admin-shell": "file:vendor/worksuite-admin-shell-0.1.12.tgz",
+    "@worksuite/react": "file:vendor/worksuite-ui/worksuite-react-0.3.0.tgz",
     "clsx": "^2.1.1",
     "framer-motion": "^12.43.0",
     "qrcode-generator": "1.4.4",
@@ -26,15 +28,40 @@
     "recharts": "^3.10.1"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.11.0",
+    "@eslint/js": "^9.39.1",
+    "@playwright/test": "^1.57.0",
     "@tailwindcss/vite": "^4.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/react": "^19.0.2",
     "@types/react-dom": "^19.0.2",
     "@vitejs/plugin-react": "^4.3.4",
+    "eslint": "^9.39.1",
+    "eslint-plugin-jsx-a11y": "^6.10.2",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "globals": "^16.5.0",
     "jsdom": "^26.1.0",
     "tailwindcss": "^4.0.0",
     "typescript": "^5.7.2",
+    "typescript-eslint": "^8.48.0",
     "vite": "^6.0.5",
     "vitest": "^4.1.12"
+  },
+  "overrides": {
+    "@worksuite/app-launcher": "file:vendor/worksuite-ui/worksuite-app-launcher-0.3.0.tgz",
+    "@worksuite/app-shell": "file:vendor/worksuite-ui/worksuite-app-shell-0.3.0.tgz",
+    "@worksuite/auth-ui": "file:vendor/worksuite-ui/worksuite-auth-ui-0.3.0.tgz",
+    "@worksuite/dashboard-engine": "file:vendor/worksuite-ui/worksuite-dashboard-engine-0.3.0.tgz",
+    "@worksuite/design-tokens": "file:vendor/worksuite-ui/worksuite-design-tokens-0.3.0.tgz",
+    "@worksuite/form-builder": "file:vendor/worksuite-ui/worksuite-form-builder-0.3.0.tgz",
+    "@worksuite/icons": "file:vendor/worksuite-ui/worksuite-icons-0.3.0.tgz",
+    "@worksuite/localization": "file:vendor/worksuite-ui/worksuite-localization-0.3.0.tgz",
+    "@worksuite/notification-center": "file:vendor/worksuite-ui/worksuite-notification-center-0.3.0.tgz",
+    "@worksuite/release-center": "file:vendor/worksuite-ui/worksuite-release-center-0.3.0.tgz",
+    "@worksuite/shared-sdk": "file:vendor/worksuite-ui/worksuite-shared-sdk-0.3.0.tgz",
+    "@worksuite/table-builder": "file:vendor/worksuite-ui/worksuite-table-builder-0.3.0.tgz",
+    "@worksuite/theme-manager": "file:vendor/worksuite-ui/worksuite-theme-manager-0.3.0.tgz",
+    "@worksuite/ui-components": "file:vendor/worksuite-ui/worksuite-ui-components-0.3.0.tgz",
+    "@worksuite/wizard-builder": "file:vendor/worksuite-ui/worksuite-wizard-builder-0.3.0.tgz"
   }
 }
