@@ -98,6 +98,9 @@ export function AppShell() {
         isCurrent={(href) => item?.to === href}
         railLabel="AI Studio sections"
         collapseKey="aistudio.menuCollapsed"
+        /* admin-shell 0.1.12 sidebar footer: Settings (platform configuration) at the foot of the rail for people with
+           settings.view. No plan card: AI Studio has no plan or subscription API for customers. */
+        settings={can('settings.view') ? { href: '/settings', label: 'Settings', current: pathname === '/settings' } : undefined}
         search={<JumpSearch pages={pages} id="aistudio-jump" />}
         breadcrumbs={item && item.to !== '/' ? [item.section, item.label] : undefined}
         actions={

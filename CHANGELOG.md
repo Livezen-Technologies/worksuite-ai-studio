@@ -3,6 +3,15 @@
 All notable changes to WorkSuite AI Studio (formerly OllamaHub) are documented here. Each release is
 also published as a post on the public blog.
 
+## [1.50.0] — 2026-12-06 — The sidebar footer (admin-shell 0.1.12)
+
+`@worksuite/admin-shell` 0.1.9 → 0.1.12 (`frontend/vendor/worksuite-admin-shell-0.1.12.tgz`).
+
+- **Settings** (`/settings`, platform configuration) sits at the foot of the rail and the phone drawer for people with
+  `settings.view`.
+- No plan card: AI Studio has no plan or subscription API for customers to build it from.
+- The launcher test reads the shared fallback list's length (13 tiles since admin-shell 0.1.10).
+
 ## [1.49.0] — 2026-12-02 — Play a speech row's recording on the dataset screen
 
 Owner, 2026-12-02: "audio file can play via dashboard in data set" (Datasets › Speech · SinhaSpeech ASR, rows like
