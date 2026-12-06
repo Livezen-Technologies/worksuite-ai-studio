@@ -51,7 +51,7 @@ export function shellNavigation(can: (perm: string) => boolean): NavSection[] {
   const items: NavItem[] = NAV.flatMap((s) => {
     const rows = s.items.filter((i) => i.to !== SETTINGS_HREF && can(i.perm)).map((i) => ({ id: i.to, label: i.label, href: i.to }));
     if (!rows.length) return [];
-    return [{ id: `section:${s.heading}`, label: s.short, icon: SECTION_ICON[s.heading] ?? Icons.LayoutDashboard, children: [{ id: `heading:${s.heading}`, label: s.heading, heading: true }, ...rows] }];
+    return [{ id: `section:${s.heading}`, label: s.short, icon: SECTION_ICON[s.heading] ?? Icons.LayoutDashboard, children: rows }];
   });
   if (can('settings.view')) items.push({ id: 'settings', label: 'Settings', href: SETTINGS_HREF, icon: Icons.Settings });
   return [{ id: 'main', items }];
