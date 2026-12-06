@@ -103,8 +103,9 @@
 # leads, password behind "Use a password instead") | oneauth_required (the server refuses password and
 # passkey sign-in for accounts linked to WorkSuite Cloud). oneauth_required needs the owner's written OK.
 # WSC_SSO_POLICY = oneauth_optional
-# Emails that keep password sign-in under oneauth_required (comma list). Local accounts never linked to
-# WorkSuite Cloud always keep it.
+# The app's ONE emergency admin path: staff emails that keep password sign-in under oneauth_required (comma
+# list). Empty (off) by default; every use is written to the audit log ("wsc break-glass local sign-in").
+# Never-linked staff do NOT keep it: they sign in with WorkSuite ID, which links them.
 # WSC_SSO_BREAKGLASS =
 
 #--------------------------------------------------------------------
@@ -122,8 +123,8 @@
 
 # local (default: no button; start, callback and link routes refused) | oneauth_optional | oneauth_preferred |
 # oneauth_required (optional / preferred / required also work). Only role `customer` accounts are governed;
-# staff follow WSC_SSO_POLICY. oneauth_required refuses password and passkey sign-in for customer accounts linked
-# to a WorkSuite ID and needs the owner's written OK. The back-channel logout works under every value.
+# staff follow WSC_SSO_POLICY. oneauth_required refuses password and passkey sign-in for every customer account
+# (never-linked ones prove themselves once in the WorkSuite ID link step) and needs the owner's written OK. The back-channel logout works under every value.
 # AISTUDIO_ONEAUTH_CUSTOMERS = local
-# Customer emails that keep password sign-in under oneauth_required (comma list). Never-linked accounts keep it anyway.
-# AISTUDIO_ONEAUTH_BREAKGLASS =
+# AISTUDIO_ONEAUTH_BREAKGLASS is retired (ignored, logged): customers have no break-glass; the one emergency path
+# is WSC_SSO_BREAKGLASS (staff). oneauth_required refuses password/passkey sign-in for every customer account.

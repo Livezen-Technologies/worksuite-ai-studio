@@ -187,4 +187,50 @@ final class AuthSessionTest extends CIUnitTestCase
         }
         $res->assertStatus(401);
     }
+
+    // ---- SSO-ONEAUTH: the web app's session is HttpOnly cookies only ----------------------------------------
+
+    public function testWebAppSignInGivesCookiesOnlyNoTokensInTheBody(): void
+    {
+        $email = 'web-' . bin2hex(random_bytes(4)) . '@example.com';
+        $this->db->table('users')->insert(['name' => 'Web', 'email' => $email, 'password_hash' => password_hash('correct horse', PASSWORD_DEFAULT), 'role_id' => 2, 'status' => 'active', 'token_version' => 0]);
+        $res = $this->withHeaders(['X-AIStudio-Web' => '1'])->withBodyFormat('json')->post('api/auth/login', ['email' => $email, 'password' => 'correct horse']);
+        $res->assertStatus(200);
+        $data = json_decode($res->getJSON(), true)['data'];
+        $this->assertArrayNotHasKey('access_token', $data);
+        $this->assertArrayNotHasKey('refresh_token', $data);
+        $jar = $res->response()->getCookieStore();
+        $this->assertTrue($jar->has('aistudio_access'));
+        $c = $jar->get('aistudio_access');
+        $this->assertTrue($c->isHTTPOnly());
+        $this->assertSame('/api', $c->getPath());
+        $this->assertSame('Lax', $c->getSameSite());
+        $this->assertTrue($this->refreshCookieFrom($res)->isHTTPOnly());
+
+        // The cookie alone authenticates reads; a write also needs the X-AIStudio-Web header (CSRF).
+        service('superglobals')->setCookie('aistudio_access', $c->getValue());
+        try {
+            $this->withHeaders([])->get('api/auth/profile')->assertStatus(200);
+            $this->withHeaders([])->withBodyFormat('json')->post('api/auth/logout', [])->assertStatus(403);
+            $out = $this->withHeaders(['X-AIStudio-Web' => '1'])->withBodyFormat('json')->post('api/auth/logout', []);
+        } finally {
+            service('superglobals')->setCookieArray([]);
+        }
+        $out->assertStatus(200);
+        $this->assertTrue($out->response()->getCookieStore()->get('aistudio_access')->isExpired());
+    }
+
+    public function testWebAppRefreshSetsTheAccessCookie(): void
+    {
+        $cookie = $this->refreshCookieFrom($this->cookieLogin())->getValue();
+        service('superglobals')->setCookie('aistudio_refresh', $cookie);
+        try {
+            $res = $this->withHeaders(['X-AIStudio-Web' => '1'])->withBodyFormat('json')->post('api/auth/refresh', []);
+        } finally {
+            service('superglobals')->setCookieArray([]);
+        }
+        $res->assertStatus(200);
+        $this->assertArrayNotHasKey('access_token', json_decode($res->getJSON(), true)['data']);
+        $this->assertTrue($res->response()->getCookieStore()->get('aistudio_access')->isHTTPOnly());
+    }
 }

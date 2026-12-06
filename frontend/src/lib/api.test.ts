@@ -21,32 +21,36 @@ describe('api()', () => {
   });
   afterEach(() => vi.unstubAllGlobals());
 
-  it('returns data and sends the bearer token', async () => {
-    tokens.set('A1');
+  it('returns data; the session rides in the HttpOnly cookie, never an Authorization header', async () => {
+    tokens.set(true);
     fetchMock.mockResolvedValueOnce(json(200, { status: 200, data: { ok: true } }));
     await expect(get('/servers')).resolves.toEqual({ ok: true });
-    expect(new Headers(fetchMock.mock.calls[0][1].headers).get('Authorization')).toBe('Bearer A1');
+    const h = new Headers(fetchMock.mock.calls[0][1].headers);
+    expect(h.get('Authorization')).toBeNull();
+    expect(h.get('X-AIStudio-Web')).toBe('1');
+    expect(fetchMock.mock.calls[0][1].credentials).toBe('same-origin');
   });
 
   it('refreshes once on 401 and retries with the new token', async () => {
-    tokens.set('OLD');
+    tokens.set(true);
     fetchMock
       .mockResolvedValueOnce(json(401, { status: 'error', message: 'expired' }))
-      .mockResolvedValueOnce(json(200, { data: { access_token: 'NEW' } }))
+      .mockResolvedValueOnce(json(200, { data: { expires_in: 3600 } }))
       .mockResolvedValueOnce(json(200, { data: [1, 2] }));
     await expect(get('/models')).resolves.toEqual([1, 2]);
     expect(fetchMock.mock.calls[1][0]).toBe('/api/auth/refresh');
     // The refresh token rides in the HttpOnly cookie, never in the body or localStorage.
     expect(fetchMock.mock.calls[1][1].credentials).toBe('same-origin');
     expect(fetchMock.mock.calls[1][1].body).toBe('{}');
-    expect(new Headers(fetchMock.mock.calls[2][1].headers).get('Authorization')).toBe('Bearer NEW');
-    expect(tokens.access).toBe('NEW');
+    expect(new Headers(fetchMock.mock.calls[1][1].headers).get('X-AIStudio-Web')).toBe('1');
+    expect(new Headers(fetchMock.mock.calls[2][1].headers).get('Authorization')).toBeNull();
+    expect(tokens.access).toBe(true);
   });
 
   it('signs out when the session was revoked (refresh refused)', async () => {
     const expired = vi.fn();
     setSessionExpiredHandler(expired);
-    tokens.set('OLD');
+    tokens.set(true);
     fetchMock
       .mockResolvedValueOnce(json(401, { status: 'error', message: 'Unauthorized: session revoked' }))
       .mockResolvedValueOnce(json(401, { status: 'error', message: 'Your session has ended.' }));
@@ -54,21 +58,25 @@ describe('api()', () => {
     expect(expired).toHaveBeenCalledOnce();
   });
 
-  it('never stores a refresh token and drops the legacy key', async () => {
+  it('never stores a token in browser storage and drops the legacy keys', async () => {
     localStorage.setItem('aistudio.refresh', 'LEGACY');
+    localStorage.setItem('aistudio.access', 'eyJ.legacy.jwt');
     vi.resetModules();
     const fresh = await import('./api');
     expect(localStorage.getItem('aistudio.refresh')).toBeNull();
-    fresh.tokens.set('A1');
-    expect(Object.keys(localStorage).sort()).toEqual(['aistudio.access', 'aistudio.session']);
+    expect(localStorage.getItem('aistudio.access')).toBeNull();
+    fresh.tokens.set(true);
+    expect(Object.keys(localStorage).sort()).toEqual(['aistudio.session']);
+    expect(localStorage.getItem('aistudio.session')).toBe('1');
+    expect(sessionStorage.length).toBe(0);
     fresh.tokens.clear();
     expect(fresh.tokens.hasSession).toBe(false);
   });
 
   it('restores a session from the cookie alone', async () => {
-    fetchMock.mockResolvedValueOnce(json(200, { data: { access_token: 'FROM_COOKIE' } }));
+    fetchMock.mockResolvedValueOnce(json(200, { data: { expires_in: 3600 } }));
     await expect(refreshAccess()).resolves.toBe(true);
-    expect(tokens.access).toBe('FROM_COOKIE');
+    expect(tokens.access).toBe(true);
   });
 
   it('surfaces the server message and field errors', async () => {

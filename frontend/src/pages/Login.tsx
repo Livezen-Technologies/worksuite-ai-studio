@@ -42,6 +42,8 @@ export default function Login() {
   // WSC_SSO_POLICY oneauth_preferred / oneauth_required: the WorkSuite Cloud button leads and the password
   // form sits behind "Use a password instead" (?local=1 shows it straight away).
   const [wscFirst, setWscFirst] = useState(false);
+  // oneauth_required: the password form is only the emergency path (WSC_SSO_BREAKGLASS accounts).
+  const [wscRequired, setWscRequired] = useState(false);
   const wscHandled = useRef(false);
   // SSO Phase C: customers "Continue with WorkSuite ID" (shown only when AISTUDIO_ONEAUTH_CUSTOMERS is on).
   const [customerSso, setCustomerSso] = useState(false);
@@ -77,6 +79,7 @@ export default function Login() {
       .then((d) => {
         setWscEnabled(Boolean(d.enabled));
         setWscFirst(leadsWithWsc({ enabled: Boolean(d.enabled), policy: d.policy, params }));
+        setWscRequired(Boolean(d.enabled) && d.policy === 'oneauth_required');
         if (shouldAutoSignIn({ enabled: Boolean(d.enabled), signedIn: Boolean(user), params })) {
           setBusy('wsc');
           window.location.assign(wscStartUrl(from, true));
@@ -208,7 +211,7 @@ export default function Login() {
         <>
           {error && <Alert tone="error">{error}</Alert>}
           {staffButton(true)}
-          <button type="button" onClick={() => { setWscFirst(false); setError(null); }} className={`${linkCls} self-center text-[13.5px]`}>Use a password instead</button>
+          <button type="button" onClick={() => { setWscFirst(false); setError(null); }} className={`${linkCls} self-center text-[13.5px]`}>{wscRequired ? 'Emergency administrator sign-in' : 'Use a password instead'}</button>
           {customerButtons}
         </>
       )}
@@ -217,13 +220,14 @@ export default function Login() {
         <>
           <form onSubmit={submitPassword} className="flex flex-col gap-4" noValidate>
             {error && <Alert tone="error">{error}</Alert>}
+            {wscRequired && <Alert tone="info">Emergency sign-in for break-glass administrators only. Every use is recorded in the audit log.</Alert>}
             <Field id="login-email" label="Email address" type="email" autoComplete="username webauthn" required autoFocus value={email} onChange={(e) => setEmail(e.target.value)} error={fields.email} />
             <PasswordField id="login-password" label="Password" autoComplete="current-password" value={password} onChange={setPassword} error={fields.password} />
             <Button busy={busy === 'password'} disabled={busy !== null}>Sign in</Button>
           </form>
-          {(wscEnabled || passkeysSupported()) && <Divider />}
+          {(wscEnabled || (passkeysSupported() && !wscRequired)) && <Divider />}
           {wscEnabled && staffButton(false)}
-          {passkeysSupported() && <PasskeyButton onClick={passkey} busy={busy === 'passkey'} />}
+          {passkeysSupported() && !wscRequired && <PasskeyButton onClick={passkey} busy={busy === 'passkey'} />}
           {customerButtons}
         </>
       )}
