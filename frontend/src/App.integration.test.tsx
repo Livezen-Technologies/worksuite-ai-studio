@@ -8,7 +8,7 @@ import { App } from './App';
 
 /**
  * The signed-in app on WorkSuite UI 0.3.0 against a fake AI Studio API (fetch stubbed): the session is restored from
- * the stored access token, /api/auth/profile names the person, and the shell's navigation opens real pages.
+ * the HttpOnly cookie (POST /api/auth/refresh), /api/auth/profile names the person, and the shell's navigation opens real pages.
  */
 const EMPTY = { rows: [], total: 0, page: 1, per_page: 20, allocations: [], jobs: [], nodes: [], counts: { datasets: 0, jobs: 0, running: 0 } };
 
@@ -39,7 +39,7 @@ function renderApp(path: string) {
   );
 }
 
-beforeEach(() => localStorage.setItem('aistudio.access', 'test-access'));
+beforeEach(() => localStorage.setItem('aistudio.session', '1')); // the session itself is HttpOnly cookies (fake API)
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); localStorage.clear(); });
 
 describe('AI Studio on WorkSuite UI (integration)', () => {

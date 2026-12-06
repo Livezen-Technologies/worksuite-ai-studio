@@ -20,7 +20,8 @@ use RuntimeException;
  *                              (comma list). Unset: both WorkSuite issuers when WSC_OIDC_ISSUER is one of
  *                              them, else only WSC_OIDC_ISSUER.
  *   WSC_SSO_POLICY             local | oneauth_optional (default) | oneauth_preferred | oneauth_required
- *   WSC_SSO_BREAKGLASS         emails that keep local sign-in under oneauth_required (comma list)
+ *   WSC_SSO_BREAKGLASS         the ONE emergency path: staff emails that keep local sign-in under
+ *                              oneauth_required (comma list; empty by default; every use audited)
  *
  * HTTP goes through $http (fn(string $method, string $url, array $form = [], array $headers = []): array{int, string})
  * so tests can stand in for the IdP.
@@ -96,13 +97,14 @@ class WscOidcService
     public function signInOffered(): bool { return $this->policy() !== 'local'; }
 
     /**
-     * Under oneauth_required the server refuses local (password, passkey) sign-in, except for break-glass
-     * accounts: those listed in WSC_SSO_BREAKGLASS and local accounts never linked to OneAuth (no wsc_sub).
+     * Under oneauth_required the server refuses local (password, passkey) sign-in for every staff account,
+     * except the break-glass ones listed in WSC_SSO_BREAKGLASS: the app's ONE emergency admin path (empty by
+     * default; each use audited by AuthController). Never-linked staff sign in with WorkSuite ID, which links
+     * them by their verified email + wsc_staff (plan §2.8).
      */
     public function refusesLocalSignIn(array $user): bool
     {
         if ($this->policy() !== 'oneauth_required') return false;
-        if (trim((string) ($user['wsc_sub'] ?? '')) === '') return false;
         $email = strtolower(trim((string) ($user['email'] ?? '')));
         $raw = $this->config['breakglass'];
         $list = array_map(static fn ($e) => strtolower(trim((string) $e)), is_array($raw) ? $raw : explode(',', (string) $raw));

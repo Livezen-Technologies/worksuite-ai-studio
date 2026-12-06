@@ -14,11 +14,11 @@ export const STAFF_FEED = {
 const EMPTY = { rows: [], total: 0, page: 1, per_page: 20, allocations: [], jobs: [], nodes: [], counts: { datasets: 0, jobs: 0, running: 0 }, unread: 0 };
 
 /**
- * Signs `user` in (an access token in storage, as after a real sign-in) and answers the AI Studio API and every other
+ * Signs `user` in (the non-secret "was signed in" hint; the session itself is HttpOnly cookies the fake API stands in for) and answers the AI Studio API and every other
  * host with page.route: /api/auth/profile names the person, other API calls get empty lists, the staff feed answers
  * STAFF_FEED, and anything else (fonts, OneAuth) 404s.
  */
-export async function setup(page: Page, user: Record<string, unknown> = STAFF, theme: 'light' | 'dark' = 'light') {
+export async function setup(page: Page, user: Record<string, unknown> = STAFF, theme: 'light' | 'dark' = 'light', wscConfig: { enabled: boolean; policy?: string } | null = null) {
   await page.route(/^https?:\/\/(?!127\.0\.0\.1)/, (route) => {
     if (route.request().url().startsWith('https://account.worksuitecloud.com/launcher/v1/apps')) {
       return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(STAFF_FEED) });
@@ -27,12 +27,14 @@ export async function setup(page: Page, user: Record<string, unknown> = STAFF, t
   });
   await page.route(/\/api\//, (route) => {
     const path = new URL(route.request().url()).pathname;
+    if (wscConfig && path === '/api/auth/wsc/config') return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'success', data: wscConfig }) });
+    if (wscConfig && (path === '/api/auth/refresh' || path === '/api/auth/profile')) return route.fulfill({ status: 401, contentType: 'application/json', body: '{"status":"error","message":"no session"}' });
     const data = path === '/api/auth/profile' ? { user } : EMPTY;
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ status: 'success', data }) });
   });
   await page.addInitScript(([t]) => {
     try {
-      localStorage.setItem('aistudio.access', 'e2e-access');
+      localStorage.setItem('aistudio.session', '1');
       localStorage.setItem('ws-theme', t);
     } catch {
       /* private mode */

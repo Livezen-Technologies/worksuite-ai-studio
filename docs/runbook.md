@@ -189,8 +189,8 @@ is harmless). Deploying a release changes nothing until one of these lines chang
 |---|---|---|
 | `WSC_OIDC_ISSUER` | unchanged (`https://account.worksuitecloud.com/oauth`) | The move switch. `https://auth.worksuitecloud.com` after the move. Endpoints come from `<issuer>/.well-known/openid-configuration`; a sign-in finishes under the issuer it started with. |
 | `WSC_OIDC_ACCEPTED_ISSUERS` | both WorkSuite issuers | Issuers accepted on provisioning events (`POST /api/auth/wsc/provision`, always signed by the account issuer) and back-channel logout tokens. |
-| `WSC_SSO_POLICY` | `oneauth_optional` | `local`: no button, no auto sign-in, start/callback refuse. `oneauth_optional`: today. `oneauth_preferred`: the button leads, password behind "Use a password instead" (`?local=1` shows it). `oneauth_required`: the server refuses password and passkey sign-in (403) for accounts linked to WorkSuite Cloud. Unknown values mean `oneauth_optional` (logged). |
-| `WSC_SSO_BREAKGLASS` | empty | Emails that keep password sign-in under `oneauth_required`. Local accounts never linked to WorkSuite Cloud (no `wsc_sub`) keep it too. |
+| `WSC_SSO_POLICY` | `oneauth_optional` | `local`: no button, no auto sign-in, start/callback refuse. `oneauth_optional`: today. `oneauth_preferred`: the button leads, password behind "Use a password instead" (`?local=1` shows it). `oneauth_required`: the server refuses password and passkey sign-in (403) for every staff account except `WSC_SSO_BREAKGLASS`; `/login` shows the password form only behind "Emergency administrator sign-in". Unknown values mean `oneauth_optional` (logged). |
+| `WSC_SSO_BREAKGLASS` | empty | **The one emergency admin path.** Staff emails that keep password (+2FA) sign-in under `oneauth_required`; off while empty; every use audited (`wsc break-glass local sign-in`). Never-linked staff do not keep it: they sign in with WorkSuite ID, which links them. |
 
 AI Studio has no `APP_LOCAL_2FA`: a WorkSuite Cloud sign-in never asks for AI Studio's own authenticator code.
 
@@ -226,8 +226,8 @@ configured and the switch defaults to `local`. Only accounts with the role `cust
 |---|---|---|
 | `WSC_CUSTOMER_OIDC_ISSUER` | `https://auth.worksuitecloud.com` | Endpoints from its discovery document. The id_token's `iss` must be the issuer the sign-in started under. |
 | `WSC_CUSTOMER_OIDC_CLIENT_ID` / `_CLIENT_SECRET` / `_REDIRECT_URI` | unset | All three set, or customer sign-in is off. The secret comes from the file `register` wrote. |
-| `AISTUDIO_ONEAUTH_CUSTOMERS` | `local` | `local`: no button; start, callback and link routes refused. `oneauth_optional` / `oneauth_preferred`: "Continue with WorkSuite ID" and "Create a WorkSuite ID" on `/login`, passwords keep working. `oneauth_required`: password and passkey sign-in (and their two-step) refused (403) for customer accounts linked to a WorkSuite ID. `optional`, `preferred`, `required` work too; unknown values mean `local` (logged). AI Studio has no self-service password reset or sign-up, so there is nothing else to turn off. |
-| `AISTUDIO_ONEAUTH_BREAKGLASS` | empty | Customer emails that keep password sign-in under `oneauth_required`. Never-linked customers keep it anyway. |
+| `AISTUDIO_ONEAUTH_CUSTOMERS` | `local` | `local`: no button; start, callback and link routes refused. `oneauth_optional` / `oneauth_preferred`: "Continue with WorkSuite ID" and "Create a WorkSuite ID" on `/login`, passwords keep working. `oneauth_required`: password and passkey sign-in (and their two-step) refused (403) for every customer account (never-linked ones continue with WorkSuite ID and prove the account once in the link step). `optional`, `preferred`, `required` work too; unknown values mean `local` (logged). AI Studio has no self-service password reset or sign-up, so there is nothing else to turn off. |
+| `AISTUDIO_ONEAUTH_BREAKGLASS` | retired | Ignored (a warning is logged). Customers have no break-glass; the one emergency path is `WSC_SSO_BREAKGLASS`. |
 | `WSC_OIDC_ACCEPTED_ISSUERS` | both WorkSuite issuers | The existing setting: issuers accepted on customer logout tokens too. |
 
 URIs (OneAuth checklist row `customer-aistudio`):

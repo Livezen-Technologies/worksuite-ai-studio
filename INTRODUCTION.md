@@ -14,11 +14,17 @@ Read it first. This file only adds what is specific to this app.
 - **WorkSuite UI version:** 0.3.0 (vendored in `frontend/vendor/worksuite-ui/`)
 - **Area badge:** Admin (staff), Console (customers)   **Settings page:** `/settings` (`settings.view`; others
   `/account`)   **Billing card source:** none (staff console; the customer area has no plan or subscription API)
-- **Sign-in:** target OneAuth only (roadmap `SSO-ONEAUTH`). Today: app-owned `/login` (password, TOTP, passkeys) plus
-  OneAuth for customers (`AISTUDIO_ONEAUTH_CUSTOMERS`, WorkSuite ID) and WorkSuite Cloud OIDC for staff
-  (`WSC_SSO_POLICY`). Customer client TBD (inventory), staff/admin client TBD (inventory); SPA with the app's own JWT
-  (refresh in an HttpOnly cookie); emergency admin path: `WSC_SSO_BREAKGLASS` / `AISTUDIO_ONEAUTH_BREAKGLASS` emails keep
-  password sign-in under `oneauth_required`.
+- **Sign-in:** OneAuth beside the app-owned `/login` (roadmap `SSO-ONEAUTH`, in progress). Staff: WorkSuite Cloud
+  OIDC, staff client `staff-aistudio`, switch `WSC_SSO_POLICY` (default `oneauth_optional`); customers: "Continue with
+  WorkSuite ID", client `customer-aistudio`, switch `AISTUDIO_ONEAUTH_CUSTOMERS` (default `local`). Values `local` |
+  `oneauth_optional` | `oneauth_preferred` | `oneauth_required`; under `required` password/passkey sign-in is refused
+  for every account of that kind and `/login` hides the password form. Customers link with proof (password + TOTP, or
+  a mailed link), never by email alone; staff link by verified email + `wsc_staff` (plan §2.8). Session: the app's own
+  JWTs only in HttpOnly cookies (`aistudio_access` Path=/api SameSite=Lax, `aistudio_refresh` Path=/api/auth
+  SameSite=Strict, Secure in production); none in localStorage/sessionStorage; cookie writes need `X-AIStudio-Web: 1`.
+  **Emergency admin path (the only one):** `WSC_SSO_BREAKGLASS` staff emails keep password (+2FA) sign-in under
+  `oneauth_required`; empty (off) by default, set in the server env by the operator, every use in the audit log
+  (`wsc break-glass local sign-in`). `AISTUDIO_ONEAUTH_BREAKGLASS` is retired (ignored).
 - **Launcher:** managed in Cloud Admin; this app only displays it (staff: WorkSuite Account staff feed; customers:
   `me/apps` needs a OneAuth token AI Studio does not keep, so only AI Studio itself and the unavailable state)
 - **Plans and payments:** Store module none, Finance product none, events: none

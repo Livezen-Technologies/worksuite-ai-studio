@@ -13,7 +13,7 @@ items:
     area: Platform
     priority: P1
     target: 1.52.0
-    status: planned
+    status: in_progress
     links: []
   - id: AIS-launcher-me-apps
     title: "Customer launcher from me/apps with the person's OneAuth token (needs AI Studio to hold one, i.e. SSO-ONEAUTH; at+jwt resolved by worksuite-cloud #201)"
