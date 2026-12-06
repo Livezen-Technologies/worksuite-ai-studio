@@ -5,7 +5,8 @@ items:
     area: Platform
     priority: P1
     target: 1.51.0
-    status: testing
+    status: released
+    released_in: 1.51.0
     links: []
   - id: SSO-ONEAUTH
     title: "OneAuth as the only sign-in: retire the app-owned password / MFA / passkey login after linking or migrating local users"

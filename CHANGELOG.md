@@ -6,6 +6,8 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+## [1.51.0] — 2026-12-06
+
 ### Changed
 
 - The signed-in frame is WorkSuite UI 0.3.0 `AppShell` (`@worksuite/react`, vendored in `frontend/vendor/worksuite-ui/`)

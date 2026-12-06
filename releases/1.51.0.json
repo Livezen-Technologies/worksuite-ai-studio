@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "app": "worksuite-ai-studio",
+  "version": "1.51.0",
+  "build": 1,
+  "date": "2026-12-06",
+  "commit": null,
+  "previous": "1.50.0",
+  "changes": [
+    {
+      "type": "changed",
+      "summary": "The signed-in frame is WorkSuite UI 0.3.0 `AppShell` (`@worksuite/react`, vendored in `frontend/vendor/worksuite-ui/`) instead of `@worksuite/admin-shell` 0.1.12: the dark bar, rail and section menu, **Settings** (`/settings`, for `settings.view`) and Help at the rail foot, the kit's launcher, bell, theme and account menu. Admin badge for staff, Console for customers (My Workspace). No billing card: AI Studio has no plan or subscription API.",
+      "prs": [],
+      "commits": []
+    },
+    {
+      "type": "changed",
+      "summary": "Launcher: staff read the WorkSuite Account staff feed; customers get the fixed customer list (SMTP, Mail, Domain, IoT, AI Studio), never the staff feed. AI Studio keeps no OneAuth token server-side, so `me/apps` is not used yet.",
+      "prs": [],
+      "commits": []
+    },
+    {
+      "type": "changed",
+      "summary": "The theme is stored under the kit's `ws-theme` key (the old `aistudio.theme` is still read).",
+      "prs": [],
+      "commits": []
+    },
+    {
+      "type": "added",
+      "summary": "WorkSuite release standard: `release.config.json`, `wsrel` 1.1.0 (`tools/wsrel/wsrel.mjs`), `roadmap.yaml` → `docs/roadmap.md`, `releases/`, `scripts/check-standards.mjs`, `INTRODUCTION.md`.",
+      "prs": [],
+      "commits": []
+    },
+    {
+      "type": "added",
+      "summary": "Test gate: shell, launcher and navigation unit tests, an integration journey against a fake API, Playwright journeys with axe WCAG 2.2 AA (light, dark, RTL; phone, tablet, desktop), and an ESLint config for the frontend.",
+      "prs": [],
+      "commits": []
+    },
+    {
+      "type": "removed",
+      "summary": "`@worksuite/admin-shell` and AI Studio's own launcher reader and bell wiring.",
+      "prs": [],
+      "commits": []
+    }
+  ],
+  "roadmap": [
+    "AIS-wsui-030"
+  ],
+  "commits": [
+    {
+      "sha": "fcd7d59ae9390d9f2ee247ff0036d90001738d81",
+      "subject": "Roadmap: WorkSuite UI 0.3.0 in testing"
+    },
+    {
+      "sha": "23b862d2c3910ecd38eeb1a17b26ffe49cb00d05",
+      "subject": "AI Studio on WorkSuite UI 0.3.0: AppShell, wsrel and the test gate"
+    }
+  ],
+  "checks": {},
+  "gate": null,
+  "deployments": []
+}
