@@ -6,6 +6,14 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+### Added
+
+- Required `security` check: PHPUnit security suite (`tests/security/` plus the existing auth, SSO, token and gateway tests).
+
+### Security
+
+- Sign-in return targets (`from`, customer `next`) now refuse control characters and spaces: a tab or newline let `/<TAB>/evil.example` leave the site.
+
 ## [1.51.0] — 2026-12-06
 
 ### Changed

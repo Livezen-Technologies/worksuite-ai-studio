@@ -35,7 +35,12 @@
     "typecheck": { "cmd": "cd frontend && npm run typecheck", "required": true },
     "standards": { "cmd": "node scripts/check-standards.mjs frontend/src", "required": true },
     "deps_audit": { "cmd": "cd frontend && npm audit --omit=dev --audit-level=high", "required": true },
-    "secret_scan": { "builtin": true, "required": true }
+    "secret_scan": { "builtin": true, "required": true },
+    "security": {
+      "cmd": "mkdir -p writable/cache writable/logs writable/session writable/uploads && composer install --no-interaction --no-progress && vendor/bin/phpunit --no-coverage --testsuite Security",
+      "required": true,
+      "description": "PHPUnit security suite (tests/security plus the access-control, session, SSO, TOTP, API key/token, gateway and SSRF tests): route-table walk with live 401 checks, forged/alg-none/expired/wrong-type tokens, PKCE S256, open redirect and CRLF on sign-in targets, path traversal on job files, SQL input, CORS, security headers, cookie flags."
+    }
   },
   "environments": ["production"],
   "tests": { "testGlobs": ["frontend/e2e/**", "frontend/src/**/*.test.ts", "frontend/src/**/*.test.tsx", "tests/**"] }

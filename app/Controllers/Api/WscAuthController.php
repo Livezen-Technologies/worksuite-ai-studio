@@ -234,10 +234,14 @@ class WscAuthController extends BaseApiController
         return $this->response->redirect('/login' . ($q ? '?' . http_build_query($q) : ''));
     }
 
-    /** Only same-site paths, never "//host" or a scheme. */
+    /**
+     * Only same-site paths, never "//host", a scheme, a backslash or a control character / space
+     * (browsers strip tabs and newlines from URLs, so "/<TAB>/evil.example" would become "//evil.example").
+     */
     public static function safePath(string $p): string
     {
-        return (str_starts_with($p, '/') && ! str_starts_with($p, '//') && ! str_contains($p, '\\')) ? $p : '/';
+        return (str_starts_with($p, '/') && ! str_starts_with($p, '//') && ! str_contains($p, '\\')
+            && strlen($p) <= 2048 && ! preg_match('/[\x00-\x20\x7f]/', $p)) ? $p : '/';
     }
 
     private function flowCookie(string $value, int $maxAge): void
