@@ -25,7 +25,18 @@ Read it first. This file only adds what is specific to this app.
 - **Version / changelog / roadmap:** `release.config.json` (version in `VERSION`), `CHANGELOG.md` (history up to
   1.50.0 in `docs/CHANGELOG-history.md`, read by the blog too), `roadmap.yaml` → `docs/roadmap.md`
 - **Test gate:** `node tools/wsrel/wsrel.mjs gate` (checks: unit, integration, build, e2e, lint, typecheck, standards,
-  deps_audit, secret_scan; optional api PHPUnit)
+  deps_audit, secret_scan, security; optional api PHPUnit)
+- **Security tests** (required check `security`): `vendor/bin/phpunit --no-coverage --testsuite Security` (after
+  `composer install`; creates `writable/*`). Runs `tests/security/` plus the access-control, password, gateway assertion,
+  API key/token, session, customer SSO, gateway, TOTP, WorkSuite SSO, JWT and URL-guard tests. Covered: route-table walk
+  (every `api/` route carries `jwt` or `apikey` unless public) and a live call of every guarded route without credentials
+  (401) and with forged tokens (alg none, wrong/dev-default secret, garbage), token tamper / expiry / type confusion
+  (refresh, MFA step and OneAuth flow tokens never open the API), PKCE S256 + random state/nonce, sign-in return targets
+  (`//evil`, `/\evil`, tab/newline, CRLF), job file names (traversal), no request input in SQL, CORS closed, security
+  headers + HSTS in the nginx config, HttpOnly/SameSite/Secure cookies, production JWT secret, break-glass off.
+  Public routes: `api/ping`, `api/nodes/enrol` (one-time token), `api/training/*` (job token), `api/agent/*` (agent
+  token), `api/auth/login|refresh|mfa*|passkey*`, `api/auth/wsc/*` (OneAuth flows), `api/v1/oauth/token`.
+  Known gap (skipped with `SECURITY:`): the 1 h access token is kept in localStorage.
 - **Run locally:** `cd frontend && npm install && npm run dev:local` (API on 127.0.0.1:8930), backend per
   `docs/development.md`
 - **Dev copy:** `https://aistudio.worksuitecloud.cc` (TBD (inventory): not confirmed to exist)
