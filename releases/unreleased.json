@@ -1,0 +1,87 @@
+{
+  "schemaVersion": 1,
+  "app": "worksuite-ai-studio",
+  "version": "unreleased",
+  "build": null,
+  "date": null,
+  "commit": null,
+  "previous": null,
+  "changes": [
+    {
+      "type": "added",
+      "summary": "Required `security` check: PHPUnit security suite (`tests/security/` plus the existing auth, SSO, token and gateway tests).",
+      "prs": [],
+      "commits": []
+    },
+    {
+      "type": "security",
+      "summary": "Sign-in return targets (`from`, customer `next`) now refuse control characters and spaces: a tab or newline let `/<TAB>/evil.example` leave the site.",
+      "prs": [],
+      "commits": []
+    }
+  ],
+  "roadmap": [],
+  "commits": [
+    {
+      "sha": "eb4b52001aea55ea73ee2c46b520971f165a95c5",
+      "subject": "Add required security check with security tests"
+    },
+    {
+      "sha": "c0ea6ea239c95fed205be09407f49fb6dd49ff57",
+      "subject": "public/app built on Linux (as CI builds it) and PR screenshots"
+    }
+  ],
+  "checks": {
+    "security": {
+      "required": true,
+      "at": "2026-12-08T04:39:07Z",
+      "where": "local",
+      "commit": "eb4b52001aea55ea73ee2c46b520971f165a95c5",
+      "status": "failed",
+      "exit_code": 2,
+      "passed": 196,
+      "failed": 13,
+      "skipped": 1,
+      "duration_s": 74.2,
+      "log": "\n/home/ubuntu/gates/sec-worksuite-ai-studio/tests/feature/WscSsoTest.php:132\n/home/ubuntu/gates/sec-worksuite-ai-studio/tests/feature/WscSsoTest.php:538\n/home/ubuntu/gates/sec-worksuite-ai-studio/tests/feature/WscSsoTest.php:560\n\n6) Tests\\Feature\\WscSsoTest::testBackchannelLogoutBySubOnlyEndsEveryOneAuthSessionButNotPasswordOnes\nFailed asserting that '/login?wsc_error=Too+many+attempts.+Wait+a+minute+and+try+again.' starts with \"https://account.example.test/oauth/authorize?\".\n\n/home/ubuntu/gates/sec-worksuite-ai-studio/tests/feature/WscSsoTest.php:132\n/home/ubuntu/gates/sec-worksuite-ai-studio/tests/feature/WscSsoTest.php:538\n/home/ubuntu/gates/sec-worksuite-ai-studio/tests/feature/WscSsoTest.php:578\n\n7) Tests\\Feature\\WscSsoTest::testBackchannelLogoutUnderTheOtherWorkSuiteIssuer\nFailed asserting that '/login?wsc_error=Too+many+attempts.+Wait+a+minute+and+try+again.' starts with \"https://account.example.test/oauth/authorize?\".\n\n/home/ubuntu/gates/sec-worksuite-ai-studio/tests/feature/WscSsoTest.php:132\n/home/ubuntu/gates/sec-worksuite-ai-studio/tests/feature/WscSsoTest.php:538\n/home/ubuntu/gates/sec-worksuite-ai-studio/tests/feature/WscSsoTest.php:596\n\n8) Tests\\Feature\\WscSsoTest::testBackchannelLogoutRefusesBadTokens\nFailed asserting that '/login?wsc_error=Too+many+attempts.+Wait+a+minute+and+try+again.' starts with \"https://account.example.test/oauth/authorize?\".\n\n/home/ubuntu/gates/sec-worksuite-ai-studio/tests/feature/WscSsoTest.php:132\n/home/ubuntu/gates/sec-worksuite-ai-studio/tests/feature/WscSsoTest.php:538\n/home/ubuntu/gates/sec-worksuite-ai-studio/tests/feature/WscSsoTest.php:603\n\n9) Tests\\Feature\\WscSsoTest::testSignInIsAudited\nFailed asserting that '/login?wsc_error=Too+many+attempts.+Wait+a+minute+and+try+again.' starts with \"https://account.example.test/oauth/authorize?\".\n\n/home/ubuntu/gates/sec-worksuite-ai-studio/tests/feature/WscSsoTest.php:132\n/home/ubuntu/gates/sec-worksuite-ai-studio/tests/feature/WscSsoTest.php:646\n\n10) Tests\\Feature\\WscSsoTest::testPolicyLocalTurnsTheButtonAndRoutesOff\nFailed asserting that '/login?wsc_error=Too+many+attempts.+Wait+a+minute+and+try+again.' starts with \"https://account.example.test/oauth/authorize?\".\n\n/home/ubuntu/gates/sec-worksuite-ai-studio/tests/feature/WscSsoTest.php:132\n/home/ubuntu/gates/sec-worksuite-ai-studio/tests/feature/WscSsoTest.php:689\n\nERRORS!\nTests: 210, Assertions: 909, Errors: 3, Failures: 10, Skipped: 1.",
+      "runners": [
+        "phpunit"
+      ]
+    }
+  },
+  "gate": {
+    "passed": false,
+    "at": "2026-12-08T04:40:21Z",
+    "commit": "eb4b52001aea55ea73ee2c46b520971f165a95c5",
+    "where": "local",
+    "dirty": false,
+    "required": [
+      "unit",
+      "integration",
+      "build",
+      "e2e",
+      "lint",
+      "typecheck",
+      "standards",
+      "deps_audit",
+      "secret_scan",
+      "security"
+    ],
+    "failed": [
+      "security"
+    ],
+    "missing": [
+      "unit",
+      "integration",
+      "build",
+      "e2e",
+      "lint",
+      "typecheck",
+      "standards",
+      "deps_audit",
+      "secret_scan"
+    ]
+  },
+  "deployments": [],
+  "base_version": "1.51.0"
+}
