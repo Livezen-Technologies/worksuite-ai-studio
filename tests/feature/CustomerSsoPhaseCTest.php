@@ -344,7 +344,8 @@ final class CustomerSsoPhaseCTest extends CIUnitTestCase
         $this->assertStringContainsString('staff account', $q['wsc_error']);
         $this->assertNull($this->user('admin@example.com')->wsc_sub);
         $this->assertTrue($this->audited('refused (staff_account)'));
-        $this->assertStringContainsString('staff sign-in', $this->loc($this->continueWith(['sub' => 'staff:3']))[1]['wsc_error']);
+        // Since 1.45.0 (unified auth kit) the message names the staff button by its label.
+        $this->assertStringContainsString('staff "Continue with WorkSuite ID" button', $this->loc($this->continueWith(['sub' => 'staff:3']))[1]['wsc_error']);
         $this->assertNull($this->user('new.person@example.com'));
     }
 

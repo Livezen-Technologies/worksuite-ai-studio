@@ -34,6 +34,8 @@ final class WscSsoTest extends CIUnitTestCase
     {
         parent::setUp();
         cache()->clean();
+        // The shared throttler keeps the cache it was built with: rebuild it so no test inherits another's attempts.
+        \Config\Services::resetSingle('throttler');
         self::$key ??= openssl_pkey_new(['private_key_bits' => 2048, 'private_key_type' => OPENSSL_KEYTYPE_RSA]);
         $forge = \Config\Database::forge($this->DBGroup);
         foreach (['roles', 'users', 'role_permissions', 'permissions', 'audit_logs', 'wsc_seen_jti', 'wsc_ended_sessions'] as $t) $forge->dropTable($t, true);
