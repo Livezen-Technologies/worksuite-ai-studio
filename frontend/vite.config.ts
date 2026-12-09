@@ -48,5 +48,5 @@ export default defineConfig({
     port: 5191,
     proxy: { '^/api/': { target: process.env.AISTUDIO_API ?? 'https://aistudio.livezentech.com', changeOrigin: true } },
   },
-  test: { environment: 'jsdom' },
+  test: { environment: 'jsdom', setupFiles: ['src/test/setup.ts'], include: ['src/**/*.test.{ts,tsx}'] },
 } as never);

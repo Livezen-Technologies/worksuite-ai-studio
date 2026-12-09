@@ -13,6 +13,21 @@
         <testsuite name="App">
             <directory>./tests</directory>
         </testsuite>
+        <testsuite name="Security">
+            <directory>./tests/security</directory>
+            <file>./tests/feature/AccessControlTest.php</file>
+            <file>./tests/feature/AccountPasswordTest.php</file>
+            <file>./tests/feature/ApiGatewayAssertionTest.php</file>
+            <file>./tests/feature/ApiKeyPolicyTest.php</file>
+            <file>./tests/feature/ApiTokenTest.php</file>
+            <file>./tests/feature/AuthSessionTest.php</file>
+            <file>./tests/feature/CustomerSsoPhaseCTest.php</file>
+            <file>./tests/feature/GatewaySecurityTest.php</file>
+            <file>./tests/feature/TotpSetupTest.php</file>
+            <file>./tests/feature/WscSsoTest.php</file>
+            <file>./tests/unit/JwtServiceTest.php</file>
+            <file>./tests/unit/UrlGuardTest.php</file>
+        </testsuite>
     </testsuites>
     <source>
         <include>
