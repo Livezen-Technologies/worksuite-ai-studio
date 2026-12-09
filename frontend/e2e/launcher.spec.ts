@@ -15,8 +15,11 @@ test.describe('launcher', () => {
       const req = await asked;
       expect(req.headers().authorization).toBeUndefined();
       await page.getByRole('button', { name: 'Apps' }).first().click();
-      await expect(page.getByText('WorkSuite apps unavailable')).toBeVisible();
-      await expect(page.getByRole('link', { name: /AI Studio/ })).toHaveCount(1);
+      const heading = page.getByText('WorkSuite apps unavailable');
+      await expect(heading).toBeVisible();
+      // The launcher panel: the nearest ancestor of the heading that holds tiles (the header's brand link is outside).
+      const panel = heading.locator('xpath=ancestor::*[.//a][1]');
+      await expect(panel.getByRole('link', { name: /AI Studio/ })).toHaveCount(1);
       await expect(page.getByRole('link', { name: /SMTP Manager/ })).toHaveCount(0);
     });
   }
