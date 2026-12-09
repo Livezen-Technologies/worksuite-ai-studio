@@ -269,6 +269,7 @@ class AuthController extends BaseApiController
         // Revoke every token for this user: signing out ends the session on all devices, so a
         // copied or stolen token stops working too.
         (new UserModel())->revokeTokens($this->userId());
+        \App\Services\WscLauncherToken::forget($this->userId());
         $this->refreshCookie('', -1);
         $this->accessCookie('', -1);
         return $this->ok(null, 'Signed out.');

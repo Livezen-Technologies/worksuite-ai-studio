@@ -151,6 +151,7 @@ class WscAuthController extends BaseApiController
         // The id_token's sid goes on the session, so a back-channel logout of that sid ends it.
         $session = ['wsc' => 1, 'wsc_sid' => (string) ($claims['sid'] ?? '')];
         $this->refreshCookie($jwt->generateRefreshToken($id, (int) ($row['token_version'] ?? 0), $session), $jwt->refreshTtl());
+        \App\Services\WscLauncherToken::put($id, $oidc->lastAccessToken());
         AuditFilter::record(self::signInAudit($claims, $iss), '/api/auth/wsc/callback', $id, $email);
         return $this->toLogin(['wsc' => 'ok', 'from' => $from]);
     }

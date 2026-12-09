@@ -7,7 +7,7 @@ import { ToastProvider } from './components/ui';
 import { App } from './App';
 
 /**
- * The signed-in app on WorkSuite UI 0.3.0 against a fake AI Studio API (fetch stubbed): the session is restored from
+ * The signed-in app (admin-shell 0.1.12 frame) against a fake AI Studio API (fetch stubbed): the session is restored from
  * the HttpOnly cookie (POST /api/auth/refresh), /api/auth/profile names the person, and the shell's navigation opens real pages.
  */
 const EMPTY = { rows: [], total: 0, page: 1, per_page: 20, allocations: [], jobs: [], nodes: [], counts: { datasets: 0, jobs: 0, running: 0 } };
@@ -42,15 +42,15 @@ function renderApp(path: string) {
 beforeEach(() => localStorage.setItem('aistudio.session', '1')); // the session itself is HttpOnly cookies (fake API)
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); localStorage.clear(); });
 
-describe('AI Studio on WorkSuite UI (integration)', () => {
-  it('customer journey: My Workspace → My Datasets through the shell, no billing card', async () => {
+describe('AI Studio signed in (integration)', () => {
+  it('customer journey: My Workspace → All jobs through the shell, no billing card', async () => {
     const calls = fakeApi({ id: 2, name: 'Cara Customer', email: 'cara@example.com', role: 'customer', permissions: ['portal.use'] });
     renderApp('/portal');
     expect(await screen.findByRole('heading', { name: /my workspace/i })).toBeTruthy();
     expect(calls).toContain('/api/portal/overview');
-    const link = (await screen.findAllByRole('link', { name: 'My Datasets' }))[0]!;
+    const link = (await screen.findAllByRole('link', { name: 'All jobs' }))[0]!;
     fireEvent.click(link);
-    await vi.waitFor(() => expect(calls).toContain('/api/portal/datasets'));
+    await vi.waitFor(() => expect(calls).toContain('/api/portal/jobs'));
     expect(screen.queryByText(/manage plan|upgrade/i)).toBeNull();
   });
   it('staff: Settings at the rail foot opens the real settings page', async () => {

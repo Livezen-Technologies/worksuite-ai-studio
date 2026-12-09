@@ -94,6 +94,13 @@
 # WSC_OIDC_CLIENT_ID = staff-aistudio
 # WSC_OIDC_CLIENT_SECRET =
 # WSC_OIDC_REDIRECT_URI = https://aistudio.worksuitecloud.com/api/auth/wsc/callback
+# RFC 8707 resource sent on authorize + token requests (also for customers unless WSC_CUSTOMER_OIDC_RESOURCE is set).
+# The returned access token must be an RFC 9068 at+jwt with aud = this resource; it stays server-side and is
+# forwarded to Cloud Admin {WSC_ACCOUNT_URL}/api/v1/me/apps for the launcher. Empty: launcher shows
+# "WorkSuite apps unavailable". DEV: https://aistudio.worksuitecloud.cc/api
+# WSC_OIDC_RESOURCE =
+# WSC_CUSTOMER_OIDC_RESOURCE =
+# WSC_ACCOUNT_URL = https://account.worksuitecloud.com
 
 # Issuers accepted on provisioning events and back-channel logout tokens (comma list). Unset: both
 # WorkSuite issuers when WSC_OIDC_ISSUER is one of them, else only WSC_OIDC_ISSUER.

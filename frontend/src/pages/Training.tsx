@@ -39,7 +39,7 @@ export default function Training() {
     queryKey: ['training'], queryFn: () => get<ListResponse>('/training'),
     refetchInterval: (query) => (query.state.data?.jobs.some((j) => ACTIVE.includes(j.status)) ? 10_000 : false),
   });
-  const jobs = list.data?.jobs ?? [];
+  const jobs = useMemo(() => list.data?.jobs ?? [], [list.data]);
   const rows = jobs.filter((j) => (tab === 'all' || j.status === tab)
     && (!q || `${j.name} ${j.base_model} ${j.dataset_name ?? ''}`.toLowerCase().includes(q.toLowerCase())));
 

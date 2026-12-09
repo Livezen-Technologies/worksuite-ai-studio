@@ -1,19 +1,36 @@
-import { RECOMMENDED_GROUPS, RECOMMENDED_GROUP_ORDER, fetchLauncherApps as fetchShared, parseLauncherFeed, type ShellApp } from '@worksuite/admin-shell';
+import { RECOMMENDED_GROUPS, RECOMMENDED_GROUP_ORDER, knownApp, parseLauncherFeed, type ShellApp } from '@worksuite/admin-shell';
+import { WEB_HEADER } from '../lib/api';
 
 /**
- * The WorkSuite Cloud 9-dot launcher, read with @worksuite/admin-shell 0.1.7's shared reader (feed URL, parser and the
- * 12-tile fallback are the same in every WorkSuite admin). Sections as decided on 2026-12-01 (D2: Staff tools /
- * Products); a `group` sent by the feed wins.
+ * The WorkSuite Cloud 9-dot launcher. Tiles come only from Cloud Admin (no hard-coded list): AI Studio's own API
+ * (`GET /api/launcher/apps`) forwards the person's WorkSuite access token (RFC 9068 at+jwt, kept server-side) to
+ * Cloud Admin `/api/v1/me/apps`. Signed in without WorkSuite ID, or any error: only AI Studio, under the heading
+ * "WorkSuite apps unavailable".
  */
 export const CURRENT_APP = 'aistudio';
-export const LAUNCHER_GROUPS = RECOMMENDED_GROUP_ORDER;
+export const UNAVAILABLE = 'WorkSuite apps unavailable';
+export const LAUNCHER_GROUPS = [...RECOMMENDED_GROUP_ORDER, 'Your apps', 'More WorkSuite apps', UNAVAILABLE];
 const OPTIONS = { selfId: CURRENT_APP, groups: RECOMMENDED_GROUPS };
 
-/** The built-in tiles, grouped: shown before and without the feed. */
-export const FALLBACK_APPS: ShellApp[] = parseLauncherFeed(null, OPTIONS);
+function self(): ShellApp {
+  const known = knownApp(CURRENT_APP);
+  const url = typeof window !== 'undefined' ? `${window.location.origin}/` : (known?.url ?? '/');
+  return { ...(known ?? { id: CURRENT_APP, name: 'AI Studio' }), id: CURRENT_APP, url };
+}
 
-export function fetchLauncherApps(fetcher?: typeof fetch): Promise<ShellApp[]> {
-  return fetchShared({ ...OPTIONS, ...(fetcher ? { fetcher } : {}) });
+/** Only AI Studio, with the unavailable notice as its section heading: shown before and without the feed. */
+export const FALLBACK_APPS: ShellApp[] = [{ ...self(), group: UNAVAILABLE }];
+
+export async function fetchLauncherApps(fetcher: typeof fetch = fetch): Promise<ShellApp[]> {
+  try {
+    const r = await fetcher('/api/launcher/apps', { credentials: 'same-origin', headers: { Accept: 'application/json', [WEB_HEADER]: '1' } });
+    if (!r.ok) return FALLBACK_APPS;
+    const data = (await r.json()) as { apps?: unknown };
+    if (!Array.isArray(data?.apps) || data.apps.length === 0) return FALLBACK_APPS;
+    return parseLauncherFeed(data, OPTIONS);
+  } catch {
+    return FALLBACK_APPS;
+  }
 }
 
 /** Staff = AI Studio admins. */

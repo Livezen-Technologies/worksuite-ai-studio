@@ -27,6 +27,7 @@
             <file>./tests/feature/WscSsoTest.php</file>
             <file>./tests/unit/JwtServiceTest.php</file>
             <file>./tests/unit/UrlGuardTest.php</file>
+            <file>./tests/unit/WscResourceTokenTest.php</file>
         </testsuite>
     </testsuites>
     <source>

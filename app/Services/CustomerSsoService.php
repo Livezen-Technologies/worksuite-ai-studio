@@ -71,6 +71,9 @@ class CustomerSsoService
         return new self(WscOidcService::customerFromEnv(), (string) env('AISTUDIO_ONEAUTH_CUSTOMERS', ''));
     }
 
+    /** @return array{token: string, exp: int}|null the verified at+jwt of this request's exchange (kept server-side) */
+    public function lastAccessToken(): ?array { return $this->oidc->lastAccessToken(); }
+
     private function db(): BaseConnection
     {
         return $this->db ??= \Config\Database::connect();

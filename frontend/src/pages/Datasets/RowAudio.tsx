@@ -35,7 +35,6 @@ export default function RowAudio({ itemId }: { itemId: number }) {
 
   if (src) {
     return (
-      // eslint-disable-next-line jsx-a11y/media-has-caption -- a dataset clip; its transcript is the row's output
       <audio controls autoPlay src={src} className="mt-2 h-9 w-full max-w-xs" aria-label={`Recording of row ${itemId}`} />
     );
   }

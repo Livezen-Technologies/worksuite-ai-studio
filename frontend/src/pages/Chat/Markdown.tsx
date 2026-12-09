@@ -33,6 +33,7 @@ function CodeFence({ lang, code }: { lang: string; code: string }) {
  * Only absolute http(s) and mailto links survive; anything else (javascript:, data:, vbscript:,
  * relative paths, obfuscated schemes like `java\tscript:` or leading control chars) renders as text.
  */
+// eslint-disable-next-line no-control-regex -- control characters are exactly what this refuses
 export const safeHref = (h: string) => (/^(https?:\/\/|mailto:)[^\s\x00-\x1f\x7f]*$/i.test(h) ? h : undefined);
 
 /** Inline: `code`, **bold**, *italic* / _italic_, [text](url). */

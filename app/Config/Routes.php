@@ -75,6 +75,8 @@ $routes->group('api/account/security', ['namespace' => 'App\Controllers\Api', 'f
  * Module route groups are appended here as each phase lands.
  */
 $routes->group('api', ['namespace' => 'App\Controllers\Api', 'filter' => 'jwt'], static function ($routes) {
+    // --- WorkSuite launcher: tiles from Cloud Admin /api/v1/me/apps with the person's at+jwt (server-side) ---
+    $routes->get('launcher/apps', 'LauncherController::apps');
     // --- Server Manager (Phase 2) ---
     $routes->get('servers', 'ServersController::index');
     $routes->post('servers', 'ServersController::create');
