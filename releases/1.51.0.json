@@ -681,18 +681,18 @@
     },
     "secret_scan": {
       "required": true,
-      "at": "2026-12-09T20:16:15Z",
+      "at": "2026-12-09T20:25:07Z",
       "where": "local",
-      "commit": "e76053d59d36b4816f45d52e843df8da80709df1",
+      "commit": "bf55d0c52fdef0ef08315b491ae93f60054c71cf",
       "status": "failed",
       "passed": null,
       "failed": null,
       "skipped": null,
       "findings": 19,
-      "allowed": 0,
-      "files": 629,
-      "duration_s": 0.4,
-      "log": ".github/workflows/ci.yml:110: password or secret written into a config file [password-in-config] MYSQL_ROOT_PASSWORD=ro…\n.github/workflows/ci.yml:120: password or secret written into a config file [password-in-config] database.default.password=ro…\n.github/workflows/ci.yml:122: password or secret written into a config file [password-in-config] JWT_SECRET=ci-o…89 (41 chars)\n.github/workflows/ci.yml:147: password or secret written into a config file [password-in-config] database.tests.password=ro…\ntests/_support/gateway/vectors.json:22: private key (PEM) [private-key] ----…-- (27 chars)\ntests/_support/gateway/vectors.json:41: JSON Web Token with a real-looking payload [jwt] eyJh…qQ (740 chars)\ntests/_support/gateway/vectors.json:72: JSON Web Token with a real-looking payload [jwt] eyJh…qQ (740 chars)\ntests/_support/gateway/vectors.json:80: JSON Web Token with a real-looking payload [jwt] eyJh…-w (743 chars)\ntests/_support/gateway/vectors.json:96: JSON Web Token with a real-looking payload [jwt] eyJh…mA (725 chars)\ntests/_support/gateway/vectors.json:104: JSON Web Token with a real-looking payload [jwt] eyJh…Cg (739 chars)\ntests/_support/gateway/vectors.json:112: JSON Web Token with a real-looking payload [jwt] eyJh…xQ (756 chars)\ntests/_support/gateway/vectors.json:128: JSON Web Token with a real-looking payload [jwt] eyJh…1A (740 chars)\ntests/_support/gateway/vectors.json:136: JSON Web Token with a real-looking payload [jwt] eyJh…rw (748 chars)\ntests/_support/gateway/vectors.json:144: JSON Web Token with a real-looking payload [jwt] eyJh…PQ (747 chars)\ntests/_support/gateway/vectors.json:175: JSON Web Token with a real-looking payload [jwt] eyJh…qA (750 chars)\ntests/_support/gateway/vectors.json:183: JSON Web Token with a real-looking payload [jwt] eyJh…JQ (754 chars)\ntests/_support/gateway/vectors.json:214: JSON Web Token with a real-looking payload [jwt] eyJh…TA (747 chars)\ntests/_support/gateway/vectors.json:222: JSON Web Token with a real-looking payload [jwt] eyJh…AA (743 chars)\ntests/_support/gateway/vectors.json:230: JSON Web Token with a real-looking payload [jwt] eyJh…qg (743 chars)\n629 file(s) scanned, 19 finding(s), 0 allowed"
+      "allowed": 4,
+      "files": 630,
+      "duration_s": 2.6,
+      "log": ".github/workflows/ci.yml:110: password or secret written into a config file [password-in-config] MYSQL_ROOT_PASSWORD=ro…\n.github/workflows/ci.yml:120: password or secret written into a config file [password-in-config] database.default.password=ro…\n.github/workflows/ci.yml:122: password or secret written into a config file [password-in-config] JWT_SECRET=ci-o…89 (41 chars)\n.github/workflows/ci.yml:147: password or secret written into a config file [password-in-config] database.tests.password=ro…\ntests/_support/gateway/vectors.json:22: private key (PEM) [private-key] ----…-- (27 chars)\ntests/_support/gateway/vectors.json:41: JSON Web Token with a real-looking payload [jwt] eyJh…qQ (740 chars)\ntests/_support/gateway/vectors.json:72: JSON Web Token with a real-looking payload [jwt] eyJh…qQ (740 chars)\ntests/_support/gateway/vectors.json:80: JSON Web Token with a real-looking payload [jwt] eyJh…-w (743 chars)\ntests/_support/gateway/vectors.json:96: JSON Web Token with a real-looking payload [jwt] eyJh…mA (725 chars)\ntests/_support/gateway/vectors.json:104: JSON Web Token with a real-looking payload [jwt] eyJh…Cg (739 chars)\ntests/_support/gateway/vectors.json:112: JSON Web Token with a real-looking payload [jwt] eyJh…xQ (756 chars)\ntests/_support/gateway/vectors.json:128: JSON Web Token with a real-looking payload [jwt] eyJh…1A (740 chars)\ntests/_support/gateway/vectors.json:136: JSON Web Token with a real-looking payload [jwt] eyJh…rw (748 chars)\ntests/_support/gateway/vectors.json:144: JSON Web Token with a real-looking payload [jwt] eyJh…PQ (747 chars)\ntests/_support/gateway/vectors.json:175: JSON Web Token with a real-looking payload [jwt] eyJh…qA (750 chars)\ntests/_support/gateway/vectors.json:183: JSON Web Token with a real-looking payload [jwt] eyJh…JQ (754 chars)\ntests/_support/gateway/vectors.json:214: JSON Web Token with a real-looking payload [jwt] eyJh…TA (747 chars)\ntests/_support/gateway/vectors.json:222: JSON Web Token with a real-looking payload [jwt] eyJh…AA (743 chars)\ntests/_support/gateway/vectors.json:230: JSON Web Token with a real-looking payload [jwt] eyJh…qg (743 chars)\nallowed: releases/1.51.0.json:695 [password-in-config]: gate record: masked secret_scan log lines (findings in .github/workflows/ci.yml are still reported)\nallowed: releases/1.51.0.json:695 [password-in-config]: gate record: masked secret_scan log lines (findings in .github/workflows/ci.yml are still reported)\nallowed: releases/1.51.0.json:695 [password-in-config]: gate record: masked secret_scan log lines (findings in .github/workflows/ci.yml are still reported)\nallowed: releases/1.51.0.json:695 [password-in-config]: gate record: masked secret_scan log lines (findings in .github/workflows/ci.yml are still reported)\n630 file(s) scanned, 19 finding(s), 4 allowed"
     },
     "security": {
       "required": true,
@@ -713,8 +713,8 @@
   },
   "gate": {
     "passed": false,
-    "at": "2026-12-09T20:17:25Z",
-    "commit": "e76053d59d36b4816f45d52e843df8da80709df1",
+    "at": "2026-12-09T20:25:09Z",
+    "commit": "bf55d0c52fdef0ef08315b491ae93f60054c71cf",
     "where": "local",
     "dirty": false,
     "required": [
@@ -730,11 +730,19 @@
       "security"
     ],
     "failed": [
-      "standards",
-      "secret_scan",
-      "security"
+      "secret_scan"
     ],
-    "missing": []
+    "missing": [
+      "unit",
+      "integration",
+      "build",
+      "e2e",
+      "lint",
+      "typecheck",
+      "standards",
+      "deps_audit",
+      "security"
+    ]
   },
   "deployments": []
 }
