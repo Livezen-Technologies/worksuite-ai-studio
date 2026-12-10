@@ -344,7 +344,8 @@ final class CustomerSsoPhaseCTest extends CIUnitTestCase
         $this->assertStringContainsString('staff account', $q['wsc_error']);
         $this->assertNull($this->user('admin@example.com')->wsc_sub);
         $this->assertTrue($this->audited('refused (staff_account)'));
-        $this->assertStringContainsString('staff sign-in', $this->loc($this->continueWith(['sub' => 'staff:3']))[1]['wsc_error']);
+        // Since 1.45.0 (unified auth kit) the message names the staff button by its label.
+        $this->assertStringContainsString('staff "Continue with WorkSuite ID" button', $this->loc($this->continueWith(['sub' => 'staff:3']))[1]['wsc_error']);
         $this->assertNull($this->user('new.person@example.com'));
     }
 
@@ -372,7 +373,7 @@ final class CustomerSsoPhaseCTest extends CIUnitTestCase
         return $this->withBodyFormat('json')->post('api/auth/login', ['email' => $email, 'password' => $password]);
     }
 
-    public function testRequiredRefusesPasswordForLinkedCustomersOnly(): void
+    public function testRequiredRefusesPasswordForEveryCustomer(): void
     {
         $never = 'never.' . bin2hex(random_bytes(4)) . '@example.com';
         $this->db->table('users')->insert(['name' => 'Never', 'email' => $never, 'password_hash' => password_hash('never pass', PASSWORD_DEFAULT), 'role_id' => 4, 'status' => 'active']);
@@ -383,13 +384,13 @@ final class CustomerSsoPhaseCTest extends CIUnitTestCase
         $res = $this->login($this->cust, 'cust pass');
         $res->assertStatus(403);
         $this->assertSame(CustomerSsoService::REQUIRED_MESSAGE, json_decode($res->getJSON(), true)['message']);
-        $this->login($never, 'never pass')->assertStatus(200);              // never linked
+        $this->login($never, 'never pass')->assertStatus(403);              // never linked: continues with WorkSuite ID and proves it there
         $this->login('admin@example.com', 'correct horse')->assertStatus(200); // staff
         // Passkey sign-in is refused through the same check (localSignInRefused); WorkSuite ID still signs in.
         $this->assertSame('ok', $this->loc($this->continueWith(['sub' => 'cust-2', 'email' => $this->cust]))[1]['wsc'] ?? null);
 
         $this->useCustomers('oneauth_required', 'someone@example.com, ' . strtoupper($this->cust));
-        $this->login($this->cust, 'cust pass')->assertStatus(200);          // break-glass
+        $this->login($this->cust, 'cust pass')->assertStatus(403);          // no customer break-glass (retired; WSC_SSO_BREAKGLASS is the one path)
         $this->useCustomers('oneauth_preferred');
         $this->assertFalse(service('customerSso')->refusesLocalSignIn((array) $this->user($this->cust)));
     }

@@ -33,6 +33,10 @@ class AuthController extends BaseApiController
     use Concerns\IssuesSessions;
 
     public const REFRESH_COOKIE = 'aistudio_refresh';
+    /** The web app's access JWT (HttpOnly, Path=/api); never in localStorage (SSO-ONEAUTH). */
+    public const ACCESS_COOKIE = 'aistudio_access';
+    /** Sent by the web app on every call: tokens only in cookies, and the CSRF proof for cookie-carried writes. */
+    public const WEB_HEADER = 'X-AIStudio-Web';
 
     public function login()
     {
@@ -233,11 +237,18 @@ class AuthController extends BaseApiController
             return $this->failure('Two-factor authentication is now required. Please sign in again to set it up.', 401);
         }
 
+        $access = $jwt->generateAccessToken([
+            'id' => $full['id'], 'email' => $full['email'], 'name' => $full['name'],
+            'role' => $full['role'] ?? 'viewer', 'token_version' => $full['token_version'] ?? 0,
+        ], JwtService::sessionClaims($payload));
+        $this->accessCookie($access, $jwt->accessTtl());
+        $this->response->setHeader('Cache-Control', 'no-store');
+        if ($this->fromWebApp()) {
+            return $this->ok(['expires_in' => $jwt->accessTtl()], 'Token refreshed.');
+        }
+
         return $this->ok([
-            'access_token' => $jwt->generateAccessToken([
-                'id' => $full['id'], 'email' => $full['email'], 'name' => $full['name'],
-                'role' => $full['role'] ?? 'viewer', 'token_version' => $full['token_version'] ?? 0,
-            ], JwtService::sessionClaims($payload)),
+            'access_token' => $access,
             'token_type' => 'Bearer',
             'expires_in' => $jwt->accessTtl(),
         ], 'Token refreshed.');
@@ -258,13 +269,16 @@ class AuthController extends BaseApiController
         // Revoke every token for this user: signing out ends the session on all devices, so a
         // copied or stolen token stops working too.
         (new UserModel())->revokeTokens($this->userId());
+        \App\Services\WscLauncherToken::forget($this->userId());
         $this->refreshCookie('', -1);
+        $this->accessCookie('', -1);
         return $this->ok(null, 'Signed out.');
     }
 
     /**
      * WSC_SSO_POLICY=oneauth_required: the server refuses local sign-in (password, its 2FA step, passkey)
-     * for staff accounts linked to WorkSuite Cloud, except the break-glass ones (WSC_SSO_BREAKGLASS).
+     * for staff accounts, except the break-glass ones (WSC_SSO_BREAKGLASS: the app's ONE emergency path,
+     * empty by default, every use audited).
      * Customer accounts follow AISTUDIO_ONEAUTH_CUSTOMERS instead (SSO Phase C, CustomerSsoService).
      */
     private function localSignInRefused(?array $user)
@@ -276,7 +290,14 @@ class AuthController extends BaseApiController
             AuditFilter::record('wsc customer refused (local sign-in, oneauth_required)', '/api/auth/login', (int) $user['id'], (string) $user['email'], 403);
             return $this->failure(CustomerSsoService::REQUIRED_MESSAGE, 403);
         }
-        if (! service('wscOidc')->refusesLocalSignIn($user)) return null;
+        $oidc = service('wscOidc');
+        if (! $oidc->refusesLocalSignIn($user)) {
+            // The one emergency path: a WSC_SSO_BREAKGLASS account signing in locally while OneAuth is required.
+            if ($oidc->policy() === 'oneauth_required') {
+                AuditFilter::record('wsc break-glass local sign-in (WSC_SSO_BREAKGLASS)', (string) $this->request->getUri()->getPath(), (int) $user['id'], (string) $user['email'], 200);
+            }
+            return null;
+        }
         return $this->failure('Continue with WorkSuite ID. Password sign-in is turned off for this account.', 403);
     }
 

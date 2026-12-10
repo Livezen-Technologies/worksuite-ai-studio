@@ -20,7 +20,8 @@ use RuntimeException;
  *                              (comma list). Unset: both WorkSuite issuers when WSC_OIDC_ISSUER is one of
  *                              them, else only WSC_OIDC_ISSUER.
  *   WSC_SSO_POLICY             local | oneauth_optional (default) | oneauth_preferred | oneauth_required
- *   WSC_SSO_BREAKGLASS         emails that keep local sign-in under oneauth_required (comma list)
+ *   WSC_SSO_BREAKGLASS         the ONE emergency path: staff emails that keep local sign-in under
+ *                              oneauth_required (comma list; empty by default; every use audited)
  *
  * HTTP goes through $http (fn(string $method, string $url, array $form = [], array $headers = []): array{int, string})
  * so tests can stand in for the IdP.
@@ -56,6 +57,9 @@ class WscOidcService
             'accepted_issuers' => $fromEnv ? (string) env('WSC_OIDC_ACCEPTED_ISSUERS', '') : '',
             'policy'           => $fromEnv ? (string) env('WSC_SSO_POLICY', '') : '',
             'breakglass'       => $fromEnv ? (string) env('WSC_SSO_BREAKGLASS', '') : '',
+            // RFC 8707 resource indicator: sent on authorize and token requests; the access token must be an
+            // RFC 9068 at+jwt whose aud is this resource. Empty: no access token is asked for or kept.
+            'resource'         => $fromEnv ? rtrim((string) env('WSC_OIDC_RESOURCE', ''), '/') : '',
         ];
         $this->config['issuer'] = rtrim((string) $this->config['issuer'], '/');
         $this->http = $http ?? [self::class, 'curl'];
@@ -96,13 +100,14 @@ class WscOidcService
     public function signInOffered(): bool { return $this->policy() !== 'local'; }
 
     /**
-     * Under oneauth_required the server refuses local (password, passkey) sign-in, except for break-glass
-     * accounts: those listed in WSC_SSO_BREAKGLASS and local accounts never linked to OneAuth (no wsc_sub).
+     * Under oneauth_required the server refuses local (password, passkey) sign-in for every staff account,
+     * except the break-glass ones listed in WSC_SSO_BREAKGLASS: the app's ONE emergency admin path (empty by
+     * default; each use audited by AuthController). Never-linked staff sign in with WorkSuite ID, which links
+     * them by their verified email + wsc_staff (plan §2.8).
      */
     public function refusesLocalSignIn(array $user): bool
     {
         if ($this->policy() !== 'oneauth_required') return false;
-        if (trim((string) ($user['wsc_sub'] ?? '')) === '') return false;
         $email = strtolower(trim((string) ($user['email'] ?? '')));
         $raw = $this->config['breakglass'];
         $list = array_map(static fn ($e) => strtolower(trim((string) $e)), is_array($raw) ? $raw : explode(',', (string) $raw));
@@ -183,6 +188,7 @@ class WscOidcService
             'client_secret'    => (string) env('WSC_CUSTOMER_OIDC_CLIENT_SECRET', ''),
             'redirect_uri'     => (string) env('WSC_CUSTOMER_OIDC_REDIRECT_URI', ''),
             'accepted_issuers' => (string) env('WSC_OIDC_ACCEPTED_ISSUERS', ''),
+            'resource'         => rtrim((string) (env('WSC_CUSTOMER_OIDC_RESOURCE', '') ?: env('WSC_OIDC_RESOURCE', '')), '/'),
         ], $http);
     }
 
@@ -204,6 +210,7 @@ class WscOidcService
         if ($silent) $q['prompt'] = 'none';
         elseif ($prompt !== null && $prompt !== '') $q['prompt'] = $prompt;
         if ($loginHint !== null && $loginHint !== '') $q['login_hint'] = $loginHint;
+        if ($this->resource() !== '') $q['resource'] = $this->resource();
         return $this->discovery($issuer)['authorization_endpoint'] . '?' . http_build_query($q, '', '&', PHP_QUERY_RFC3986);
     }
 
@@ -221,12 +228,55 @@ class WscOidcService
             'code_verifier' => $verifier,
             'client_id'     => $this->config['client_id'],
             'client_secret' => $this->config['client_secret'],
-        ]);
+        ] + ($this->resource() !== '' ? ['resource' => $this->resource()] : []));
         $json = json_decode((string) $body, true);
         if ($status !== 200 || ! is_array($json) || empty($json['id_token'])) {
             throw new RuntimeException('WorkSuite Cloud did not complete the sign-in. Please try again.');
         }
-        return $this->verifyIdToken((string) $json['id_token'], $nonce, $issuer);
+        $claims = $this->verifyIdToken((string) $json['id_token'], $nonce, $issuer);
+        $this->accessToken = null;
+        if ($this->resource() !== '') {
+            // The resource-bound access token is kept server-side only (launcher: Cloud Admin /api/v1/me/apps).
+            $at = (string) ($json['access_token'] ?? '');
+            $atClaims = $this->verifyAccessToken($at, $issuer);
+            $this->accessToken = ['token' => $at, 'exp' => (int) $atClaims['exp']];
+        }
+        return $claims;
+    }
+
+    /** @var array{token: string, exp: int}|null the last exchange's verified at+jwt (only with a resource) */
+    private ?array $accessToken = null;
+
+    /** @return array{token: string, exp: int}|null */
+    public function lastAccessToken(): ?array { return $this->accessToken; }
+
+    public function resource(): string { return (string) ($this->config['resource'] ?? ''); }
+
+    /**
+     * An RFC 9068 access token for our resource: header typ at+jwt, RS256 signature against the issuer's JWKS,
+     * iss = $issuer, aud contains the resource, exp in the future, client_id = our client.
+     */
+    public function verifyAccessToken(string $jwt, ?string $issuer = null): array
+    {
+        $issuer ??= $this->issuer();
+        $parts = explode('.', trim($jwt));
+        $header = count($parts) === 3 ? json_decode(self::b64uDecode($parts[0]), true) : null;
+        $typ = strtolower((string) (is_array($header) ? ($header['typ'] ?? '') : ''));
+        if ($typ !== 'at+jwt' && $typ !== 'application/at+jwt') {
+            throw new RuntimeException('WorkSuite Cloud did not return a resource access token (typ at+jwt).');
+        }
+        try {
+            $c = $this->verifySignature($jwt, [$issuer]);
+        } catch (RuntimeException) {
+            throw new RuntimeException('The WorkSuite access token is not valid.');
+        }
+        $aud = (array) ($c['aud'] ?? []);
+        if ($this->resource() === '' || ! in_array($this->resource(), $aud, true)) {
+            throw new RuntimeException('The WorkSuite access token is not for AI Studio.');
+        }
+        if ((int) ($c['exp'] ?? 0) <= time() - 30) throw new RuntimeException('The WorkSuite access token has expired.');
+        if ((string) ($c['client_id'] ?? '') !== $this->clientId()) throw new RuntimeException('The WorkSuite access token is not for AI Studio.');
+        return $c;
     }
 
     public function clientId(): string { return (string) $this->config['client_id']; }

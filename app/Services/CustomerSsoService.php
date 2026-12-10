@@ -16,7 +16,8 @@ use RuntimeException;
  *   AISTUDIO_ONEAUTH_CUSTOMERS   local (default) | oneauth_optional | oneauth_preferred | oneauth_required
  *                                (optional / preferred / required are accepted too); `local` refuses the start,
  *                                callback and link routes
- *   AISTUDIO_ONEAUTH_BREAKGLASS  comma list of emails that keep password sign-in under oneauth_required
+ *   (no customer break-glass: the app's one emergency path is the staff WSC_SSO_BREAKGLASS; the retired
+ *    AISTUDIO_ONEAUTH_BREAKGLASS is ignored with a warning)
  *
  * Authorization code + PKCE S256 + nonce + a single-use state bound to the browser (cookie), scopes
  * `openid profile email`, `prompt=create` for sign-up. The verified id_token's verified email then finds the
@@ -54,7 +55,8 @@ class CustomerSsoService
     public function __construct(
         private readonly WscOidcService $oidc,
         private readonly string $policySetting = '',
-        private readonly string $breakGlassSetting = '',
+        /** Retired (AISTUDIO_ONEAUTH_BREAKGLASS): accepted for old callers, never used. */
+        string $breakGlassSetting = '',
         ?callable $mailer = null,
         private ?BaseConnection $db = null,
     ) {
@@ -63,8 +65,14 @@ class CustomerSsoService
 
     public static function fromEnv(): self
     {
-        return new self(WscOidcService::customerFromEnv(), (string) env('AISTUDIO_ONEAUTH_CUSTOMERS', ''), (string) env('AISTUDIO_ONEAUTH_BREAKGLASS', ''));
+        if (trim((string) env('AISTUDIO_ONEAUTH_BREAKGLASS', '')) !== '') {
+            log_message('warning', 'AISTUDIO_ONEAUTH_BREAKGLASS is retired and ignored; the one emergency path is WSC_SSO_BREAKGLASS (staff).');
+        }
+        return new self(WscOidcService::customerFromEnv(), (string) env('AISTUDIO_ONEAUTH_CUSTOMERS', ''));
     }
+
+    /** @return array{token: string, exp: int}|null the verified at+jwt of this request's exchange (kept server-side) */
+    public function lastAccessToken(): ?array { return $this->oidc->lastAccessToken(); }
 
     private function db(): BaseConnection
     {
@@ -95,22 +103,15 @@ class CustomerSsoService
     /** "Continue with WorkSuite ID" (button, start, callback and link routes) is on. */
     public function enabled(): bool { return $this->policy() !== 'local'; }
 
-    /** @return list<string> lower-case emails */
-    public function breakGlass(): array
-    {
-        return array_values(array_filter(array_map(static fn ($e) => strtolower(trim($e)), explode(',', $this->breakGlassSetting))));
-    }
-
     /**
      * Under oneauth_required: password sign-in (and its two-step), passkeys, password resets and sign-up are
-     * refused for customer accounts linked to WorkSuite ID. Break-glass and never-linked accounts are exempt;
-     * staff accounts are never governed here (WSC_SSO_POLICY is theirs).
+     * refused for every customer account; a never-linked customer continues with WorkSuite ID and proves the
+     * local account once in the link step. No customer break-glass: the app's one emergency path is the
+     * staff WSC_SSO_BREAKGLASS. Staff accounts are never governed here (WSC_SSO_POLICY is theirs).
      */
     public function refusesLocalSignIn(array $user): bool
     {
-        if ($this->policy() !== 'oneauth_required' || ! $this->isCustomer($user)) return false;
-        if (trim((string) ($user['wsc_sub'] ?? '')) === '') return false;
-        return ! in_array(strtolower(trim((string) ($user['email'] ?? ''))), $this->breakGlass(), true);
+        return $this->policy() === 'oneauth_required' && $this->isCustomer($user);
     }
 
     /** The account's role is `customer` (a user row with role_id, or with the role slug in `role`). */

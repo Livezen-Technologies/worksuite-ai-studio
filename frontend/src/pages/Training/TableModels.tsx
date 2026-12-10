@@ -98,7 +98,7 @@ function CreateForm({ onClose, onDone }: { onClose: () => void; onDone: () => vo
   const pick = async (f: File) => {
     setFile(f);
     if (!name) setName(f.name.replace(/\.[^.]+$/, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''));
-    const head = (await f.slice(0, 65536).text()).replace(/^﻿/, '').split(/\r?\n/)[0] ?? '';
+    const head = (await f.slice(0, 65536).text()).replace(/^\uFEFF/, '').split(/\r?\n/)[0] ?? '';
     const sep = [',', ';', '\t', '|'].reduce((a, b) => (head.split(b).length > head.split(a).length ? b : a), ',');
     const cols = head.split(sep).map((c) => c.trim().replace(/^"|"$/g, '')).filter(Boolean);
     setColumns(cols); setTarget(cols[cols.length - 1] ?? '');

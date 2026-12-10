@@ -1,4 +1,4 @@
-import { ApiError, renewSession, tokens, url } from '../../lib/api';
+import { ApiError, WEB_HEADER, renewSession, url } from '../../lib/api';
 
 /**
  * Multipart upload with progress (fetch cannot report upload progress).
@@ -22,7 +22,8 @@ function once<T>(path: string, form: FormData, onProgress: (fraction: number) =>
     const xhr = new XMLHttpRequest();
     xhr.open('POST', url(path));
     xhr.setRequestHeader('Accept', 'application/json');
-    if (tokens.access) xhr.setRequestHeader('Authorization', `Bearer ${tokens.access}`);
+    xhr.withCredentials = true;
+    xhr.setRequestHeader(WEB_HEADER, '1');
     xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
     xhr.onload = () => {
       let body: { status?: string; message?: string; data?: unknown } | null = null;

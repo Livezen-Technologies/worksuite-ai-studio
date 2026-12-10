@@ -178,6 +178,7 @@ class CustomerSsoController extends BaseApiController
         $users->update((int) $row['id'], ['last_login_at' => date('Y-m-d H:i:s')]);
         $jwt = new JwtService();
         $this->refreshCookie($jwt->generateRefreshToken((int) $row['id'], (int) ($row['token_version'] ?? 0), CustomerSsoService::sessionClaims($claims)), $jwt->refreshTtl());
+        if ($how !== 'linked_password' && $how !== 'linked_email') \App\Services\WscLauncherToken::put((int) $row['id'], $this->sso()->lastAccessToken());
         $iss = (string) ($claims['iss'] ?? '');
         AuditFilter::record(mb_substr('wsc customer sign-in (' . (parse_url($iss, PHP_URL_HOST) ?: $iss) . ', ' . $how . ')', 0, 120), CustomerSsoService::COOKIE_PATH . '/callback', (int) $row['id'], (string) $row['email']);
         return null;

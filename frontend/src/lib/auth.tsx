@@ -15,7 +15,8 @@ export interface User {
 }
 
 /** What /auth/login, /auth/mfa, /auth/passkey… answer once sign-in is complete. */
-export interface Session { user: User; access_token: string; refresh_token?: string; recovery_codes?: string[] }
+/** The web app gets only `user` (the session is in HttpOnly cookies); API clients also get the tokens. */
+export interface Session { user: User; access_token?: string; refresh_token?: string; recovery_codes?: string[] }
 
 /** A password sign-in either finishes, or needs a 2FA code, or (2FA enforced) needs an authenticator set up first. */
 export type SignInResult =
@@ -67,8 +68,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [refreshProfile]);
 
   const completeSession = useCallback((s: Session) => {
-    // The refresh token in the body is for API clients; the browser keeps it as an HttpOnly cookie.
-    tokens.set(s.access_token);
+    // The session is in HttpOnly cookies the server set; page script keeps no token.
+    tokens.set(true);
     setUser(s.user);
   }, []);
 
@@ -84,7 +85,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [completeSession]);
 
   const restoreSession = useCallback(async () => {
-    tokens.set(null);
+    tokens.clear();
     if (!(await refreshAccess())) throw new Error('WorkSuite Cloud sign-in could not be completed. Please try again.');
     await refreshProfile();
   }, [refreshProfile]);

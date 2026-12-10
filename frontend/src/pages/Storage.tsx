@@ -31,7 +31,7 @@ export default function Storage() {
   const refresh = () => { qc.invalidateQueries({ queryKey: ['storage'] }); qc.invalidateQueries({ queryKey: ['storage-node'] }); };
   const test = useMutation({
     mutationFn: (n: Node) => post<Node>(`/storage/nodes/${n.id}/test`),
-    onSuccess: (n) => { n.health === 'down' ? toast.error(`Check failed: ${n.last_error}`) : toast.success('Check passed', `${n2(n.write_mbps, 'MB/s')} write · ${n2(n.read_mbps, 'MB/s')} read · ${n2(n.latency_ms, 'ms')}`); refresh(); },
+    onSuccess: (n) => { if (n.health === 'down') toast.error(`Check failed: ${n.last_error}`); else toast.success('Check passed', `${n2(n.write_mbps, 'MB/s')} write · ${n2(n.read_mbps, 'MB/s')} read · ${n2(n.latency_ms, 'ms')}`); refresh(); },
     onError: (e) => toast.error(e),
   });
   const remove = useMutation({

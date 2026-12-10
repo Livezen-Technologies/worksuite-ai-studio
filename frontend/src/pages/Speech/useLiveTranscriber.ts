@@ -123,6 +123,7 @@ export function useLiveTranscriber({ transcribe, onSegments, maxSeconds = 600 }:
       setError(e instanceof DOMException && e.name === 'NotAllowedError' ? 'blocked' : 'unavailable');
       return false;
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- stop() reads refs only; start keeps one identity per maxSeconds
   }, [maxSeconds]);
 
   /** Stops, waits for the last pieces, and resolves with the whole recording. */

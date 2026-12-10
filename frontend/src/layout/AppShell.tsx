@@ -11,7 +11,7 @@ import { useTheme } from '../lib/theme';
 import { get, post } from '../lib/api';
 import { ago } from '../lib/format';
 import { NAV, findItem } from './nav';
-import { CURRENT_APP, FALLBACK_APPS, LAUNCHER_GROUPS, fetchLauncherApps, isStaff } from './launcher';
+import { CURRENT_APP, FALLBACK_APPS, LAUNCHER_GROUPS, fetchLauncherApps } from './launcher';
 
 /**
  * The signed-in frame: the shared WorkSuite admin layout (@worksuite/admin-shell). NAV (nav.ts) is the rail and
@@ -57,7 +57,7 @@ function Bell() {
   return <NotificationBell onDark unread={data?.unread ?? 0} items={items} onOpen={() => navigate('/notifications')} onMarkAll={() => markAll.mutate()} viewAllHref="/notifications" />;
 }
 
-/** WorkSuite Cloud 9-dot launcher: the staff apps, for AI Studio admins (feed with a built-in fallback). */
+/** WorkSuite Cloud 9-dot launcher for everyone signed in: tiles from Cloud Admin me/apps (server-side), else only AI Studio. */
 function Launcher({ closeKey }: { closeKey: string }) {
   const { data: apps = FALLBACK_APPS } = useQuery({ queryKey: ['wsc-launcher'], queryFn: () => fetchLauncherApps(), staleTime: 5 * 60_000 });
   return <AppLauncher apps={apps} selfId={CURRENT_APP} closeKey={closeKey} groups={LAUNCHER_GROUPS} />;
@@ -108,7 +108,7 @@ export function AppShell() {
             <button type="button" onClick={() => setPalette(true)} aria-label="Search pages" className="rounded-full p-2 text-slate-300 hover:bg-white/10 hover:text-white md:hidden">
               <MagnifyingGlassIcon aria-hidden className="size-5" />
             </button>
-            {isStaff(user?.role) && <Launcher closeKey={pathname} />}
+            <Launcher closeKey={pathname} />
             <Bell />
             <ThemeButton adapter={themeAdapter} />
             {/* The shared profile menu (admin-shell 0.1.9). Account & Security is AI Studio's own page. */}

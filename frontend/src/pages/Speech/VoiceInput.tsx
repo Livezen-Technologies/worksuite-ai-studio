@@ -27,7 +27,9 @@ export function VoiceInput({ onText, disabled, maxSeconds = 300 }: { onText: (te
     transcribe: (wav) => transcribePiece(wav, lang, api),
     onSegments: (segs) => { const t = segs.map((s) => s.text).join(' ').trim(); if (t) onText(t); },
   });
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- show each new error once, not on toast identity changes
   useEffect(() => { const e = micErrorText(live.error); if (e) toast.error(e); }, [live.error]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- show each new error once, not on toast identity changes
   useEffect(() => { if (live.chunkError) toast.error(live.chunkError); }, [live.chunkError]);
   const pick = (v: string) => { setLang(v); try { localStorage.setItem(KEY, v); } catch { /* ignore */ } };
   const current = LANGS.find((l) => l.value === lang) ?? LANGS[0];
