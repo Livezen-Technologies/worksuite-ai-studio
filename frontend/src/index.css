@@ -3,6 +3,8 @@
 @import "./auth-kit/tokens.css";
 /* The shared WorkSuite admin layout (@worksuite/admin-shell): its tokens/helpers and its Tailwind classes. */
 @import "@worksuite/admin-shell/shell.css";
+/* admin-shell 0.6+: the unified WorkSuite bar and the user menu are @worksuite/shell's (prebuilt classes). */
+@import "@worksuite/shell/shell.css";
 @source "../node_modules/@worksuite/admin-shell/src";
 
 /* Class-based dark mode, as in WorkSuite: <html class="dark">, set before paint by index.html. */

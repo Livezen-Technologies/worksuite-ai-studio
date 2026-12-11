@@ -6,6 +6,17 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+## [1.52.0] — 2026-12-11
+
+### Changed
+
+- WorkSuite UI 0.7.7: full-width, responsive admin and console (owner 2026-12-10; Worksuite-UI#47). `@worksuite/admin-shell` moves from 0.1.12 to 0.7.7, with `@worksuite/shell` and `@worksuite/brand` 0.7.7 vendored beside it (`dependencies` and `overrides`). Pages fill the window beside the rail at every size, with no content max width and 16 / 24 / 32 px padding (phones / from 640 px / from 1920 px). The top bar is the unified WorkSuite bar (ShellFrame `shell`): the AI Studio lockup with the Admin or Console badge, "Go to a screen…" (a search button on phones), the launcher, bell and theme button, and the account menu, always last. Below 1024 px a section's pages are tabs above the page; a section of three pages or fewer (My Workspace, AI Workspace…) has tabs instead of a menu column. The plan card and launcher tiles follow the kit's 0.7 look.
+- Contrast: the dashboard's empty-chart text and the console's "All jobs" link in dark mode now pass WCAG AA (found by the new full-width axe check).
+
+### Added
+
+- `frontend/e2e/full-width.spec.ts`: admin `/` and console `/portal` at 375, 412, 768, 834, 1280, 1440, 1920 and 2560 px, light and dark: no sideways scroll, the page fills the window beside the rail, the kit's padding, axe WCAG 2.2 AA; screenshots in the test output folder.
+
 ## [1.51.0] — 2026-12-09
 
 ### Changed
