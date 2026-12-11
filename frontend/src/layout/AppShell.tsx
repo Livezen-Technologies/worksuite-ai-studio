@@ -14,7 +14,7 @@ import { NAV, findItem } from './nav';
 import { CURRENT_APP, FALLBACK_APPS, LAUNCHER_GROUPS, fetchLauncherApps } from './launcher';
 
 /**
- * The signed-in frame: the shared WorkSuite admin layout (@worksuite/admin-shell 0.7.7, full width). NAV (nav.ts) is
+ * The signed-in frame: the shared WorkSuite admin layout (@worksuite/admin-shell 0.7.9, full width). NAV (nav.ts) is
  * the rail and its section menus, filtered by the person's permissions; the unified WorkSuite bar (ShellFrame `shell`)
  * carries "Go to a screen…", the launcher, bell and theme, and the account menu, always last.
  */

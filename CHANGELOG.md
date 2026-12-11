@@ -6,6 +6,12 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+## [1.52.1] — 2026-12-11
+
+### Changed
+
+- WorkSuite UI 0.7.9 (Worksuite-UI `main` 6f678a4). Every vendored `@worksuite/*` 0.7.7 tarball moves to 0.7.9, with `package.json`, `overrides`, the lock and `SHA256SUMS` updated. 0.7.8: the kit's prebuilt browser bundles take the cloud domain from the page instead of a runtime `process.env` read that always fell back to `.com`. 0.7.9: the app launcher is polished: tiles show the short app name (the full name stays in `aria-label`), hover, pressed and the current app look different, the focus ring shows on keyboard focus only, Enter / Space / arrows / Escape work as expected, and every tile uses one fill and border strength (48 px tiles, 24 px icons). No app code changes.
+
 ## [1.52.0] — 2026-12-11
 
 ### Changed
