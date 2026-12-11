@@ -43,7 +43,7 @@ export default function PortalOverview() {
           empty="No nodes allocated to you yet. Ask an administrator." />
       </Card>
       <Card>
-        <CardHeader title="Recent jobs" actions={<Link to="/portal/jobs" className="text-sm font-medium text-brand-600">All jobs</Link>} />
+        <CardHeader title="Recent jobs" actions={<Link to="/portal/jobs" className="text-sm font-medium text-brand-600 dark:text-brand-500">All jobs</Link>} />
         <DataTable columns={jobCols} rows={d?.jobs} rowKey={(j) => j.id} loading={q.isLoading} empty="No training jobs yet." />
       </Card>
     </div>

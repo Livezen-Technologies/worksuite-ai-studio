@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ComponentProps, type ReactNode } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { MagnifyingGlassIcon } from '@heroicons/react/24/outline';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -14,9 +14,37 @@ import { NAV, findItem } from './nav';
 import { CURRENT_APP, FALLBACK_APPS, LAUNCHER_GROUPS, fetchLauncherApps } from './launcher';
 
 /**
- * The signed-in frame: the shared WorkSuite admin layout (@worksuite/admin-shell). NAV (nav.ts) is the rail and
- * its section menus, filtered by the person's permissions; the bell, launcher, theme and account menu sit on the bar.
+ * The signed-in frame: the shared WorkSuite admin layout (@worksuite/admin-shell 0.7.7, full width). NAV (nav.ts) is
+ * the rail and its section menus, filtered by the person's permissions; the unified WorkSuite bar (ShellFrame `shell`)
+ * carries "Go to a screen…", the launcher, bell and theme, and the account menu, always last.
  */
+
+/** The unified WorkSuite bar's config (@worksuite/shell WorkSuiteShellConfig, through ShellFrame's `shell` prop). */
+export type AiStudioShellConfig = NonNullable<ComponentProps<typeof ShellFrame>['shell']>;
+
+/**
+ * The bar (admin-shell 0.6 `shell`, WorkSuiteHeader variant "app"): the AI Studio lockup with the Console (customers)
+ * or Admin badge. AI Studio keeps its own launcher (Cloud Admin me/apps through its API), bell and theme state
+ * (`ws-theme`), so the bar's launcher feed and theme store are off and those controls come in through `actions`.
+ */
+export function aiStudioShell({ pathname, customer, search, searchCompact, actions, notifications, userMenu }: {
+  pathname: string; customer: boolean; search: ReactNode; searchCompact: ReactNode; actions: ReactNode; notifications: ReactNode; userMenu: ReactNode;
+}): AiStudioShellConfig {
+  return {
+    app: { id: CURRENT_APP, name: 'AI Studio', homeHref: '/' },
+    variant: 'app',
+    badge: customer ? 'console' : 'admin',
+    currentPath: pathname,
+    primaryAction: false,
+    launcher: false,
+    theme: false,
+    search,
+    searchCompact,
+    actions,
+    notifications,
+    auth: { signedIn: true, dashboardHref: '/', userMenu },
+  };
+}
 
 /** Rail icons from the package's set, one per NAV section (by heading). */
 const SECTION_ICON: Record<string, string> = {
@@ -88,10 +116,48 @@ export function AppShell() {
   }, [item]);
 
   // Customers use this frame as their console; everyone else sees the admin badge.
-  const badge = user?.role === 'customer' ? 'Console' : 'Admin';
+  const customer = user?.role === 'customer';
+  const badge = customer ? 'Console' : 'Admin';
+  /* The shared profile menu (admin-shell 0.1.9). Account & Security is AI Studio's own page. */
+  const userMenu = (
+    <UserProfileMenu
+      name={user?.name ?? ''}
+      email={user?.email}
+      role={role}
+      presence="online"
+      closeKey={pathname}
+      items={{
+        security: { href: '/account' },
+        settings: { href: '/settings', allowed: can('settings.view') },
+        help: { href: 'https://developer.worksuitecloud.com/' },
+      }}
+      theme={themeAdapter}
+      onSignOut={() => { signOut(); navigate('/login'); }}
+    />
+  );
+  const shell = aiStudioShell({
+    pathname,
+    customer,
+    search: <JumpSearch pages={pages} id="aistudio-jump" />,
+    searchCompact: (
+      <button type="button" onClick={() => setPalette(true)} aria-label="Search pages" className="rounded-full p-2 text-slate-300 hover:bg-white/10 hover:text-white md:hidden">
+        <MagnifyingGlassIcon aria-hidden className="size-5" />
+      </button>
+    ),
+    actions: (
+      <>
+        <Launcher closeKey={pathname} />
+        <ThemeButton adapter={themeAdapter} />
+      </>
+    ),
+    notifications: <Bell />,
+    userMenu,
+  });
   return (
     <ShellRouterProvider router={router}>
       <ShellFrame
+        shell={shell}
+        account={userMenu}
         home={{ href: '/', label: `WorkSuite AI Studio ${badge} home`, badge, tag: 'AI STUDIO', tagClass: 'bg-violet-500/15 text-violet-300 ring-violet-400/30', logo: '/brand/worksuite-wordmark-dark.png' }}
         sections={sections}
         active={active}
@@ -101,33 +167,7 @@ export function AppShell() {
         /* admin-shell 0.1.12 sidebar footer: Settings (platform configuration) at the foot of the rail for people with
            settings.view. No plan card: AI Studio has no plan or subscription API for customers. */
         settings={can('settings.view') ? { href: '/settings', label: 'Settings', current: pathname === '/settings' } : undefined}
-        search={<JumpSearch pages={pages} id="aistudio-jump" />}
         breadcrumbs={item && item.to !== '/' ? [item.section, item.label] : undefined}
-        actions={
-          <>
-            <button type="button" onClick={() => setPalette(true)} aria-label="Search pages" className="rounded-full p-2 text-slate-300 hover:bg-white/10 hover:text-white md:hidden">
-              <MagnifyingGlassIcon aria-hidden className="size-5" />
-            </button>
-            <Launcher closeKey={pathname} />
-            <Bell />
-            <ThemeButton adapter={themeAdapter} />
-            {/* The shared profile menu (admin-shell 0.1.9). Account & Security is AI Studio's own page. */}
-            <UserProfileMenu
-              name={user?.name ?? ''}
-              email={user?.email}
-              role={role}
-              presence="online"
-              closeKey={pathname}
-              items={{
-                security: { href: '/account' },
-                settings: { href: '/settings', allowed: can('settings.view') },
-                help: { href: 'https://developer.worksuitecloud.com/' },
-              }}
-              theme={themeAdapter}
-              onSignOut={() => { signOut(); navigate('/login'); }}
-            />
-          </>
-        }
       >
         <div key={pathname} className="animate-fade-in">
           <Outlet />

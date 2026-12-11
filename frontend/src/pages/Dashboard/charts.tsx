@@ -59,7 +59,7 @@ export function ChartCard({ title, description, actions, loading, empty, emptyTe
         {loading ? (
           <div style={{ height }}><Skeleton className="h-full w-full" /></div>
         ) : empty ? (
-          <div className="flex flex-col items-center justify-center gap-2 text-sm text-slate-400 dark:text-slate-500" style={{ height }}>
+          <div className="flex flex-col items-center justify-center gap-2 text-sm text-slate-500 dark:text-slate-400" style={{ height }}>
             <ChartBarIcon aria-hidden className="size-8" />
             {emptyText}
           </div>
