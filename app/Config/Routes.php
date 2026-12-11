@@ -5,6 +5,8 @@ use CodeIgniter\Router\RouteCollection;
 /** @var RouteCollection $routes */
 
 $routes->get('/', 'Home::index');
+// The React app's build files, for servers whose nginx does not serve public/app/assets/ itself.
+$routes->get('assets/(:segment)', 'Home::asset/$1');
 
 // Lightweight unauthenticated health probe for the control plane itself.
 $routes->get('api/ping', 'Api\HealthController::ping');

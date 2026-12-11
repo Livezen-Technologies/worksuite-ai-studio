@@ -6,6 +6,13 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+## [1.52.2] — 2026-12-12
+
+### Fixed
+
+- The site root shows WorkSuite AI Studio instead of the CodeIgniter welcome page when nginx sends `/` to PHP (as on worksuitecloud.cc dev). `/` now returns the React app's `public/app/index.html`, the product's landing page as `deploy/nginx-ollamahub.conf` serves it, and `/assets/<file>` serves the app's build files from `public/app/assets/`, which `index.html` loads from the root. If the app is not built, `/` redirects to `/app/`. The unused `welcome_message` view is removed. Test: `tests/feature/HomeRootTest.php`.
+
+
 ## [1.52.1] — 2026-12-11
 
 ### Changed
