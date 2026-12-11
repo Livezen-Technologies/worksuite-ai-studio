@@ -11,6 +11,7 @@ const widths = [375, 412, 768, 834, 1280, 1440, 1920, 2560];
 const padFor = (w: number) => (w >= 1920 ? 32 : w >= 640 ? 24 : 16);
 
 test.describe('full width', () => {
+  // eslint-disable-next-line no-empty-pattern -- Playwright needs the fixtures argument destructured
   test.beforeEach(({}, info) => test.skip(info.project.name !== 'desktop', 'one project sets every viewport itself'));
   for (const [who, user, path] of [['admin', STAFF, '/'], ['console', CUSTOMER, '/portal']] as const) {
     for (const mode of ['light', 'dark'] as const) {
