@@ -1,6 +1,6 @@
 import { CheckIcon, MinusIcon } from '@heroicons/react/16/solid';
-import { Footer, Navbar, SitePage } from '../chrome';
-import { Button, Container, Gradient, GradientBackground, Heading, Lead, Subheading } from '../ui';
+import { SitePage } from '../chrome';
+import { Button, Container, GradientBackground, Heading, Lead, Subheading } from '../ui';
 
 /**
  * Plans by how AI Studio is deployed. Prices are set per organisation (servers, GPUs, support), so every plan says
@@ -42,19 +42,19 @@ const FEATURES: { section: string; name: string; value: Record<Tier, boolean | s
 
 function PricingCard({ tier }: { tier: (typeof TIERS)[number] }) {
   return (
-    <div className="-m-2 grid grid-cols-1 rounded-4xl shadow-[inset_0_0_2px_1px_#ffffff4d] ring-1 ring-black/5 max-lg:mx-auto max-lg:w-full max-lg:max-w-md">
+    <div className="-m-2 grid grid-cols-1 rounded-4xl shadow-[inset_0_0_2px_1px_#ffffff4d] ring-1 ring-site-hairline max-lg:mx-auto max-lg:w-full max-lg:max-w-md">
       <div className="grid grid-cols-1 rounded-4xl p-2 shadow-md shadow-black/5">
-        <div className="rounded-3xl bg-white p-10 pb-9 shadow-2xl ring-1 ring-black/5">
+        <div className="rounded-3xl bg-site-surface p-10 pb-9 shadow-2xl ring-1 ring-site-hairline">
           <Subheading>{tier.name}</Subheading>
-          <p className="mt-2 text-sm/6 text-gray-950/75">{tier.description}</p>
-          <div className="mt-8 text-4xl font-medium text-gray-950">{tier.price}</div>
-          <p className="mt-1 text-sm/5 text-gray-950/75">Priced for your servers, nodes and support</p>
+          <p className="mt-2 text-sm/6 text-site-fg/75">{tier.description}</p>
+          <div className="mt-8 text-4xl font-medium text-site-fg">{tier.price}</div>
+          <p className="mt-1 text-sm/5 text-site-fg/75">Priced for your servers, nodes and support</p>
           <div className="mt-8"><Button href="/company#contact">Talk to Livezen</Button></div>
           <div className="mt-8">
-            <h3 className="text-sm/6 font-medium text-gray-950">Includes:</h3>
+            <h3 className="text-sm/6 font-medium text-site-fg">Includes:</h3>
             <ul className="mt-3 space-y-3">
               {tier.highlights.map((h) => (
-                <li key={h} className="flex items-start gap-4 text-sm/6 text-gray-950/75">
+                <li key={h} className="flex items-start gap-4 text-sm/6 text-site-fg/75">
                   <span className="inline-flex h-6 items-center"><CheckIcon className="size-4 fill-gray-950/40" aria-hidden /></span>{h}
                 </li>
               ))}
@@ -70,8 +70,8 @@ function Table() {
   const sections = [...new Set(FEATURES.map((f) => f.section))];
   return (
     <Container className="py-24">
-      <div className="overflow-x-auto">
-        <table className="w-full min-w-[640px] text-left">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Plan comparison">
+        <table className="w-full min-w-[640px] text-start">
           <caption className="sr-only">Plan comparison</caption>
           <colgroup><col className="w-2/5" /><col className="w-1/5" /><col className="w-1/5" /><col className="w-1/5" /></colgroup>
           <thead>
@@ -84,12 +84,12 @@ function Table() {
             <tbody key={section} className="group">
               <tr>
                 <th scope="colgroup" colSpan={4} className="px-0 pt-10 pb-0 group-first-of-type:pt-5">
-                  <div className="-mx-4 rounded-lg bg-gray-50 px-4 py-3 text-sm/6 font-semibold">{section}</div>
+                  <div className="-mx-4 rounded-lg bg-site-bg-muted px-4 py-3 text-sm/6 font-semibold">{section}</div>
                 </th>
               </tr>
               {FEATURES.filter((f) => f.section === section).map((f) => (
-                <tr key={f.name} className="border-b border-gray-100 last:border-none">
-                  <th scope="row" className="px-0 py-4 text-sm/6 font-normal text-gray-600">{f.name}</th>
+                <tr key={f.name} className="border-b border-site-border last:border-none">
+                  <th scope="row" className="px-0 py-4 text-sm/6 font-normal text-site-fg-muted">{f.name}</th>
                   {TIERS.map((t) => {
                     const v = f.value[t.slug];
                     return (
@@ -121,13 +121,12 @@ export default function Pricing() {
   return (
     <SitePage title="Plans — AI Studio">
       <GradientBackground />
-      <Container><Navbar /></Container>
       <Container className="mt-16">
         <Heading as="h1">Plans that fit how you run AI.</Heading>
         <Lead className="mt-6 max-w-3xl">From one server with chat and speech to a fleet of GPU nodes training your own models — priced for your setup.</Lead>
       </Container>
       <div className="relative py-24">
-        <Gradient className="absolute inset-x-2 top-48 bottom-0 rounded-4xl ring-1 ring-black/5 ring-inset" />
+        <div className="absolute inset-x-2 top-48 bottom-0 rounded-4xl bg-site-bg-muted ring-1 ring-site-hairline ring-inset" />
         <Container className="relative">
           <div className="grid grid-cols-1 gap-8 lg:grid-cols-3">{TIERS.map((t) => <PricingCard key={t.slug} tier={t} />)}</div>
         </Container>
@@ -141,13 +140,12 @@ export default function Pricing() {
             {FAQ.map(([q, a]) => (
               <dl key={q}>
                 <dt className="text-sm font-semibold">{q}</dt>
-                <dd className="mt-4 text-sm/6 text-gray-600">{a}</dd>
+                <dd className="mt-4 text-sm/6 text-site-fg-muted">{a}</dd>
               </dl>
             ))}
           </div>
         </section>
       </Container>
-      <Footer />
     </SitePage>
   );
 }

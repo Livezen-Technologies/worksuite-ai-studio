@@ -1,40 +1,46 @@
-import { ChevronRightIcon } from '@heroicons/react/16/solid';
+import { ProductHero } from '@worksuite/shell';
 import { useAuth } from '../../lib/auth';
-import { Footer, Navbar, SitePage } from '../chrome';
+import { SitePage } from '../chrome';
+import { PRODUCT_ID, account } from '../shell';
 import { ApiGraphic, AppPreview, DatasetsGraphic, GatesGraphic, NetworkGraphic, SpeechGraphic, TrainingCard } from '../mocks';
 import latest from 'virtual:latest-release';
 import { releaseSlug } from '../slug';
-import { AnimatedNumber, BentoCard, Button, Container, Gradient, Heading, Link, Subheading } from '../ui';
+import { AnimatedNumber, BentoCard, Container, Heading, Link, Subheading } from '../ui';
+
+/** The trilingual greeting and the three workloads, from the landing's own copy: the hero's picture. */
+function HeroPicture() {
+  return (
+    <div className="flex size-full flex-col justify-center gap-6 rounded-3xl bg-site-surface p-8 ring-1 ring-site-hairline sm:p-12">
+      <div className="flex flex-col gap-2 text-4xl font-medium tracking-tight sm:text-5xl">
+        <span lang="si" className="text-site-fg">ආයුබෝවන්</span>
+        <span className="text-site-fg-muted">ayubowan</span>
+        <span className="text-site-fg-muted">welcome</span>
+      </div>
+      <ul className="flex flex-wrap gap-2 text-sm font-medium">
+        {['Chat', 'Speech to text', 'Training'].map((t) => (
+          <li key={t} className="rounded-full bg-site-primary-soft px-3 py-1 text-site-primary-soft-fg">{t}</li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 function Hero() {
   const { user } = useAuth();
   const post = latest && { ...latest, slug: releaseSlug(latest.version, latest.title) };
   return (
-    <div className="relative">
-      <Gradient className="absolute inset-2 bottom-0 rounded-4xl ring-1 ring-black/5 ring-inset" />
-      <Container className="relative">
-        <Navbar
-          banner={post && (
-            <Link href={`/blog/${post.slug}`} className="flex items-center gap-1 rounded-full bg-fuchsia-950/35 px-3 py-0.5 text-sm/6 font-medium text-white data-hover:bg-fuchsia-950/30">
-              New in {post.version}: {post.title}
-              <ChevronRightIcon className="size-4" />
-            </Link>
-          )}
-        />
-        <div className="pt-16 pb-24 sm:pt-24 sm:pb-32 md:pt-32 md:pb-48">
-          <h1 className="text-6xl/[0.9] font-medium tracking-tight text-balance text-gray-950 sm:text-8xl/[0.8] md:text-9xl/[0.8]">
-            Sinhala AI, on your servers.
-          </h1>
-          <p className="mt-8 max-w-lg text-xl/7 font-medium text-gray-950/75 sm:text-2xl/8">
-            AI Studio runs chat, speech and training for Sinhala, Singlish and English — on your own GPU and CPU nodes, with your data never leaving them.
-          </p>
-          <div className="mt-12 flex flex-col gap-x-6 gap-y-4 sm:flex-row">
-            <Button href={user ? '/' : '/login'}>{user ? 'Open the app' : 'Sign in'}</Button>
-            <Button variant="secondary" href="/pricing">See plans</Button>
-          </div>
-        </div>
-      </Container>
-    </div>
+    <ProductHero
+      product={PRODUCT_ID}
+      logo
+      title="Sinhala AI, on your servers."
+      lead="AI Studio runs chat, speech and training for Sinhala, Singlish and English — on your own GPU and CPU nodes, with your data never leaving them."
+      actions={user
+        ? [{ preset: 'custom', label: 'Open the app', href: '/' }, { preset: 'custom', label: 'See plans', href: '/pricing' }]
+        : [{ preset: 'get-started', href: account.createAccount }, { preset: 'demo', href: account.demo }]}
+      note={post ? <Link href={`/blog/${post.slug}`} className="underline underline-offset-2">New in {post.version}: {post.title}</Link> : undefined}
+      media={<HeroPicture />}
+      mediaLabel="Ayubowan written in Sinhala, Singlish and English, with Chat, Speech to text and Training"
+    />
   );
 }
 
@@ -49,9 +55,9 @@ function Stats() {
     <Container className="mt-16">
       <dl className="grid grid-cols-2 gap-x-8 gap-y-10 lg:grid-cols-4">
         {stats.map(([n, d, suffix, label]) => (
-          <div key={label} className="border-l border-black/10 pl-6">
-            <dd className="text-4xl font-medium tracking-tight text-gray-950"><AnimatedNumber start={0} end={n} decimals={d} />{suffix}</dd>
-            <dt className="mt-2 text-sm/6 text-gray-600">{label}</dt>
+          <div key={label} className="border-s border-site-border ps-6">
+            <dd className="text-4xl font-medium tracking-tight text-site-fg"><AnimatedNumber start={0} end={n} decimals={d} />{suffix}</dd>
+            <dt className="mt-2 text-sm/6 text-site-fg-muted">{label}</dt>
           </div>
         ))}
       </dl>
@@ -110,8 +116,8 @@ function BentoSection() {
           title="Sinhala, Singlish, English"
           description="Chat models tuned for Sinhala understand Singlish typed in Latin letters and answer in clear Sinhala."
           graphic={
-            <div className="absolute inset-0 flex flex-col justify-center gap-3 px-10 text-2xl font-medium tracking-tight text-gray-950">
-              <span>ආයුබෝවන්</span><span className="text-gray-400">ayubowan</span><span className="text-gray-300">welcome</span>
+            <div className="absolute inset-0 flex flex-col justify-center gap-3 px-10 text-2xl font-medium tracking-tight text-site-fg">
+              <span>ආයුබෝවන්</span><span className="text-site-fg-muted">ayubowan</span><span className="text-site-fg-subtle">welcome</span>
             </div>
           }
           className="max-lg:rounded-b-4xl lg:col-span-2 lg:rounded-br-4xl"
@@ -162,17 +168,13 @@ function DarkBentoSection() {
 
 export default function Home() {
   return (
-    <SitePage title="AI Studio — Sinhala AI on your own servers">
-      <Hero />
-      <main>
-        <Stats />
-        <div className="bg-linear-to-b from-white from-50% to-gray-100 py-32">
-          <FeatureSection />
-          <BentoSection />
-        </div>
-        <DarkBentoSection />
-      </main>
-      <Footer />
+    <SitePage title="AI Studio — Sinhala AI on your own servers" hero={<Hero />}>
+      <Stats />
+      <div className="bg-linear-to-b from-site-bg from-50% to-site-bg-muted py-32">
+        <FeatureSection />
+        <BentoSection />
+      </div>
+      <DarkBentoSection />
     </SitePage>
   );
 }
