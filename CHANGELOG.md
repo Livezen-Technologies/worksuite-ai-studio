@@ -6,6 +6,18 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+## [1.52.3] — 2026-12-13
+
+### Security
+
+- **CodeIgniter 4.7.6 → 4.7.7** (security release of 2026-12-06): GHSA-fwrw-3m6c-cwjh (high: SQL injection through
+  positional binds inside backslash-escaped string literals), GHSA-844g-vp44-q5q7 (`deleteBatch()` SQL injection),
+  GHSA-r6ww-xrh2-fhv4 (double-decoded URI paths), GHSA-c588-m3r4-fr4j (wildcard `getValidated()`), GHSA-xvgh-pg9q-6xg7
+  and GHSA-9mvf-vfhw-368r (validation DoS). `laminas/laminas-escaper` 2.19.0 → 2.18.0 (the framework's own pin).
+  Project files per the 4.7.7 upgrade guide: `Config\WorkerMode` no longer keeps `routes` between requests, and the
+  `Config\App::$uriProtocol` PATH_INFO note is updated. A new `FrameworkVersionTest` fails on a lock-file downgrade
+  below 4.7.7 and checks that `numeric`/`decimal` reject an 80,000-digit value quickly.
+
 ## [1.52.2] — 2026-12-12
 
 ### Fixed
