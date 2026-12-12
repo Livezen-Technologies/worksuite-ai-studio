@@ -1,8 +1,8 @@
 import { CheckIcon } from '@heroicons/react/16/solid';
 import { useAuth } from '../../lib/auth';
-import { Footer, Navbar, SitePage } from '../chrome';
+import { SitePage } from '../chrome';
 import { DatasetsGraphic, GatesGraphic, NetworkGraphic, SpeechGraphic, TrainingCard } from '../mocks';
-import { BentoCard, Button, Container, Gradient, Heading, Lead, Subheading } from '../ui';
+import { BentoCard, Button, Container, Heading, Lead, Subheading } from '../ui';
 
 /** What you can train: each is a real recipe in AI Studio. */
 const KINDS: { eyebrow: string; title: string; text: string; points: string[] }[] = [
@@ -58,13 +58,12 @@ export default function ModelTraining() {
   return (
     <SitePage title="AI model training — AI Studio">
       <div className="relative">
-        <Gradient className="absolute inset-2 bottom-0 rounded-4xl ring-1 ring-black/5 ring-inset" />
+        <div className="absolute inset-2 bottom-0 rounded-4xl bg-site-bg-muted ring-1 ring-site-hairline ring-inset" />
         <Container className="relative">
-          <Navbar />
           <div className="pt-16 pb-24 sm:pt-24 sm:pb-32">
             <Subheading>AI model training</Subheading>
-            <h1 className="mt-4 max-w-4xl text-5xl/[1] font-medium tracking-tight text-balance text-gray-950 sm:text-7xl/[0.95]">Train AI models on your data, on your hardware.</h1>
-            <p className="mt-8 max-w-xl text-xl/7 font-medium text-gray-950/75">
+            <h1 className="mt-4 max-w-4xl text-5xl/[1] font-medium tracking-tight text-balance text-site-fg sm:text-7xl/[0.95]">Train AI models on your data, on your hardware.</h1>
+            <p className="mt-8 max-w-xl text-xl/7 font-medium text-site-fg/75">
               Chat models, text classifiers and speech recognition — trained on your GPU nodes from your own datasets and recordings, measured before they ship, and put straight to work.
             </p>
             <div className="mt-12 flex flex-col gap-x-6 gap-y-4 sm:flex-row">
@@ -81,14 +80,14 @@ export default function ModelTraining() {
           <Heading as="h2" className="mt-2 max-w-3xl">One place for every kind of model.</Heading>
           <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2">
             {KINDS.map((k) => (
-              <div key={k.title} className="rounded-4xl bg-white p-2 shadow-md ring-1 shadow-black/5 ring-black/5">
-                <div className="flex h-full flex-col rounded-3xl p-8 ring-1 ring-black/5">
+              <div key={k.title} className="rounded-4xl bg-site-surface p-2 shadow-md ring-1 shadow-black/5 ring-site-hairline">
+                <div className="flex h-full flex-col rounded-3xl p-8 ring-1 ring-site-hairline">
                   <Subheading as="h3">{k.eyebrow}</Subheading>
-                  <p className="mt-2 text-2xl/8 font-medium tracking-tight text-gray-950">{k.title}</p>
-                  <p className="mt-3 flex-1 text-sm/6 text-gray-600">{k.text}</p>
+                  <p className="mt-2 text-2xl/8 font-medium tracking-tight text-site-fg">{k.title}</p>
+                  <p className="mt-3 flex-1 text-sm/6 text-site-fg-muted">{k.text}</p>
                   <ul className="mt-6 space-y-2">
                     {k.points.map((p) => (
-                      <li key={p} className="flex items-start gap-3 text-sm/6 text-gray-950/75"><CheckIcon className="mt-1 size-4 shrink-0 fill-gray-950/40" aria-hidden />{p}</li>
+                      <li key={p} className="flex items-start gap-3 text-sm/6 text-site-fg/75"><CheckIcon className="mt-1 size-4 shrink-0 fill-gray-950/40" aria-hidden />{p}</li>
                     ))}
                   </ul>
                 </div>
@@ -97,17 +96,17 @@ export default function ModelTraining() {
           </div>
         </Container>
 
-        <div className="mt-32 bg-linear-to-b from-white from-50% to-gray-100 py-24">
+        <div className="mt-32 bg-linear-to-b from-site-bg from-50% to-site-bg-muted py-24">
           <Container>
             <Subheading>How it works</Subheading>
             <Heading as="h2" className="mt-2 max-w-3xl">From raw data to a working model in six steps.</Heading>
             <ol className="mt-16 grid grid-cols-1 gap-x-12 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
               {STEPS.map((s, i) => (
-                <li key={s.title} className="border-t border-black/10 pt-6">
-                  <p className="font-mono text-xs/5 font-semibold tracking-widest text-gray-500">STEP {i + 1}</p>
-                  <h3 className="mt-2 text-lg/7 font-medium text-gray-950">{s.title}</h3>
-                  <p className="mt-3 text-sm/6 text-gray-600">{s.text}</p>
-                  <p className="mt-4 rounded-lg bg-white/70 px-3 py-2 text-xs/5 text-gray-700 ring-1 ring-black/5">{s.real}</p>
+                <li key={s.title} className="border-t border-site-border pt-6">
+                  <p className="font-mono text-xs/5 font-semibold tracking-widest text-site-fg-muted">STEP {i + 1}</p>
+                  <h3 className="mt-2 text-lg/7 font-medium text-site-fg">{s.title}</h3>
+                  <p className="mt-3 text-sm/6 text-site-fg-muted">{s.text}</p>
+                  <p className="mt-4 rounded-lg bg-site-surface px-3 py-2 text-xs/5 text-site-fg-muted ring-1 ring-site-hairline">{s.real}</p>
                 </li>
               ))}
             </ol>
@@ -131,17 +130,17 @@ export default function ModelTraining() {
           <Heading as="h2" className="mt-2 max-w-3xl">Training without the guesswork.</Heading>
           <div className="mt-16 grid grid-cols-1 gap-x-12 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {REASONS.map(([t, d]) => (
-              <div key={t} className="border-t border-black/10 pt-6">
-                <h3 className="text-lg/7 font-medium text-gray-950">{t}</h3>
-                <p className="mt-3 text-sm/6 text-gray-600">{d}</p>
+              <div key={t} className="border-t border-site-border pt-6">
+                <h3 className="text-lg/7 font-medium text-site-fg">{t}</h3>
+                <p className="mt-3 text-sm/6 text-site-fg-muted">{d}</p>
               </div>
             ))}
           </div>
         </Container>
 
         <Container className="mt-32 grid grid-cols-1 gap-12 lg:grid-cols-2">
-          <div className="relative h-80 overflow-hidden rounded-4xl bg-white shadow-md ring-1 ring-black/5"><DatasetsGraphic /></div>
-          <div className="relative h-80 overflow-hidden rounded-4xl bg-white shadow-md ring-1 ring-black/5"><SpeechGraphic /></div>
+          <div className="relative h-80 overflow-hidden rounded-4xl bg-site-surface shadow-md ring-1 ring-site-hairline"><DatasetsGraphic /></div>
+          <div className="relative h-80 overflow-hidden rounded-4xl bg-site-surface shadow-md ring-1 ring-site-hairline"><SpeechGraphic /></div>
         </Container>
 
         <Container className="my-32">
@@ -150,12 +149,11 @@ export default function ModelTraining() {
           <Lead className="mx-auto mt-6 max-w-2xl text-center text-xl">The short answers. Sign in and open Training to try a run on your own data.</Lead>
           <div className="mx-auto mt-16 max-w-xl space-y-12">
             {FAQ.map(([q, a]) => (
-              <dl key={q}><dt className="text-sm font-semibold">{q}</dt><dd className="mt-4 text-sm/6 text-gray-600">{a}</dd></dl>
+              <dl key={q}><dt className="text-sm font-semibold">{q}</dt><dd className="mt-4 text-sm/6 text-site-fg-muted">{a}</dd></dl>
             ))}
           </div>
         </Container>
       </main>
-      <Footer />
     </SitePage>
   );
 }

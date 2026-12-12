@@ -6,6 +6,10 @@
 /* admin-shell 0.6+: the unified WorkSuite bar and the user menu are @worksuite/shell's (prebuilt classes). */
 @import "@worksuite/shell/shell.css";
 @source "../node_modules/@worksuite/admin-shell/src";
+/* The public pages (src/site): the WorkSuite site shell's tokens (bg-site-*, text-site-*), the shared header, footer
+   and the one product hero (.ws-hero), as on every WorkSuite product site. The app's own `dark:` variant and fonts,
+   declared below, still win for the signed-in app. */
+@import "@worksuite/site-shell/theme.css";
 
 /* Class-based dark mode, as in WorkSuite: <html class="dark">, set before paint by index.html. */
 @custom-variant dark (&:where(.dark, .dark *));

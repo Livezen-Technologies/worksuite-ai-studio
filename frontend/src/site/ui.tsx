@@ -25,22 +25,21 @@ export const Link = forwardRef(function Link(
 const variants = {
   primary: clsx(
     'inline-flex items-center justify-center px-4 py-[calc(--spacing(2)-1px)]',
-    'rounded-full border border-transparent bg-gray-950 shadow-md',
-    'text-base font-medium whitespace-nowrap text-white',
-    'data-disabled:bg-gray-950 data-disabled:opacity-40 data-hover:bg-gray-800',
+    'rounded-full border border-transparent bg-site-ink shadow-md',
+    'text-base font-medium whitespace-nowrap text-site-ink-fg',
+    'data-disabled:opacity-40 data-hover:bg-site-ink-hover',
   ),
   secondary: clsx(
     'relative inline-flex items-center justify-center px-4 py-[calc(--spacing(2)-1px)]',
-    'rounded-full border border-transparent bg-white/15 shadow-md ring-1 ring-[#D15052]/15',
-    'after:absolute after:inset-0 after:rounded-full after:shadow-[inset_0_0_2px_1px_#ffffff4d]',
-    'text-base font-medium whitespace-nowrap text-gray-950',
-    'data-disabled:bg-white/15 data-disabled:opacity-40 data-hover:bg-white/20',
+    'rounded-full border border-transparent bg-site-surface shadow-md ring-1 ring-site-hairline',
+    'text-base font-medium whitespace-nowrap text-site-fg',
+    'data-disabled:opacity-40 data-hover:bg-site-surface-hover',
   ),
   outline: clsx(
     'inline-flex items-center justify-center px-2 py-[calc(--spacing(1.5)-1px)]',
-    'rounded-lg border border-transparent shadow-sm ring-1 ring-black/10',
-    'text-sm font-medium whitespace-nowrap text-gray-950',
-    'data-disabled:bg-transparent data-disabled:opacity-40 data-hover:bg-gray-50',
+    'rounded-lg border border-transparent shadow-sm ring-1 ring-site-hairline',
+    'text-sm font-medium whitespace-nowrap text-site-fg',
+    'data-disabled:bg-transparent data-disabled:opacity-40 data-hover:bg-site-bg-muted',
   ),
 };
 
@@ -52,24 +51,23 @@ export function Button({ variant = 'primary', className, href, ...props }: { var
 
 export function Container({ className, children }: { className?: string; children: ReactNode }) {
   return (
-    <div className={clsx(className, 'px-6 lg:px-8')}>
-      <div className="mx-auto max-w-2xl lg:max-w-7xl">{children}</div>
-    </div>
+    // Full width, as on every WorkSuite site: the kit's gutter (--site-gutter), no content max width.
+    <div className={clsx(className, 'px-site-gutter')}>{children}</div>
   );
 }
 
 type HeadingProps = { as?: 'div' | 'h1' | 'h2' | 'h3' | 'h4'; dark?: boolean } & ComponentPropsWithoutRef<'h2'>;
 
 export function Heading({ className, as: El = 'h2', dark = false, ...props }: HeadingProps) {
-  return <El {...props} data-dark={dark ? 'true' : undefined} className={clsx(className, 'text-4xl font-medium tracking-tighter text-pretty text-gray-950 data-dark:text-white sm:text-6xl')} />;
+  return <El {...props} data-dark={dark ? 'true' : undefined} className={clsx(className, 'text-4xl font-medium tracking-tighter text-pretty text-site-fg data-dark:text-white sm:text-6xl')} />;
 }
 
 export function Subheading({ className, as: El = 'h2', dark = false, ...props }: HeadingProps) {
-  return <El {...props} data-dark={dark ? 'true' : undefined} className={clsx(className, 'font-mono text-xs/5 font-semibold tracking-widest text-gray-500 uppercase data-dark:text-gray-400')} />;
+  return <El {...props} data-dark={dark ? 'true' : undefined} className={clsx(className, 'font-mono text-xs/5 font-semibold tracking-widest text-site-fg-muted uppercase data-dark:text-gray-400')} />;
 }
 
 export function Lead({ className, ...props }: ComponentPropsWithoutRef<'p'>) {
-  return <p className={clsx(className, 'text-2xl font-medium text-gray-500')} {...props} />;
+  return <p className={clsx(className, 'text-2xl font-medium text-site-fg-muted')} {...props} />;
 }
 
 const GRADIENT = 'bg-linear-115 from-[#fff1be] from-28% via-[#ee87cb] via-70% to-[#b060ff]';
@@ -94,10 +92,10 @@ export function PlusGridRow({ className = '', children }: { className?: string; 
   return (
     <div className={clsx(className, 'group/row relative isolate pt-[calc(--spacing(2)+1px)] last:pb-[calc(--spacing(2)+1px)]')}>
       <div aria-hidden="true" className="absolute inset-y-0 left-1/2 -z-10 w-screen -translate-x-1/2">
-        <div className="absolute inset-x-0 top-0 border-t border-black/5" />
-        <div className="absolute inset-x-0 top-2 border-t border-black/5" />
-        <div className="absolute inset-x-0 bottom-0 hidden border-b border-black/5 group-last/row:block" />
-        <div className="absolute inset-x-0 bottom-2 hidden border-b border-black/5 group-last/row:block" />
+        <div className="absolute inset-x-0 top-0 border-t border-site-border" />
+        <div className="absolute inset-x-0 top-2 border-t border-site-border" />
+        <div className="absolute inset-x-0 bottom-0 hidden border-b border-site-border group-last/row:block" />
+        <div className="absolute inset-x-0 bottom-2 hidden border-b border-site-border group-last/row:block" />
       </div>
       {children}
     </div>
@@ -132,17 +130,17 @@ export function BentoCard({ dark = false, className = '', eyebrow, title, descri
     <motion.div
       initial="idle" whileHover="active" variants={{ idle: {}, active: {} }}
       data-dark={dark ? 'true' : undefined}
-      className={clsx(className, 'group relative flex flex-col overflow-hidden rounded-lg bg-white shadow-xs ring-1 ring-black/5 data-dark:bg-gray-800 data-dark:ring-white/15')}
+      className={clsx(className, 'group relative flex flex-col overflow-hidden rounded-lg bg-site-surface shadow-xs ring-1 ring-site-hairline data-dark:bg-gray-800 data-dark:ring-white/15')}
     >
       <div className="relative h-80 shrink-0">
         {graphic}
-        {fade.includes('top') && <div className="absolute inset-0 bg-linear-to-b from-white to-50% group-data-dark:from-gray-800 group-data-dark:from-[-25%]" />}
-        {fade.includes('bottom') && <div className="absolute inset-0 bg-linear-to-t from-white to-50% group-data-dark:from-gray-800 group-data-dark:from-[-25%]" />}
+        {fade.includes('top') && <div className="absolute inset-0 bg-linear-to-b from-site-bg to-50% group-data-dark:from-gray-800 group-data-dark:from-[-25%]" />}
+        {fade.includes('bottom') && <div className="absolute inset-0 bg-linear-to-t from-site-bg to-50% group-data-dark:from-gray-800 group-data-dark:from-[-25%]" />}
       </div>
       <div className="relative p-10">
         <Subheading as="h3" dark={dark}>{eyebrow}</Subheading>
-        <p className="mt-1 text-2xl/8 font-medium tracking-tight text-gray-950 group-data-dark:text-white">{title}</p>
-        <p className="mt-2 max-w-[600px] text-sm/6 text-gray-600 group-data-dark:text-gray-400">{description}</p>
+        <p className="mt-1 text-2xl/8 font-medium tracking-tight text-site-fg group-data-dark:text-white">{title}</p>
+        <p className="mt-2 max-w-[600px] text-sm/6 text-site-fg-muted group-data-dark:text-gray-400">{description}</p>
       </div>
     </motion.div>
   );

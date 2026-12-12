@@ -6,6 +6,19 @@ All notable changes are documented here ([Keep a Changelog](https://keepachangel
 
 ## [Unreleased]
 
+## [1.53.0] — 2026-12-12
+
+### Changed
+
+- The public pages (`/` for signed-out visitors, `/ai-model-training`, `/pricing`, `/company`, `/blog`) now use the shared WorkSuite site shell, the same as the CMS, POS and WorkSuite One sites. They have the shared `WorkSuiteHeader` (the catalogue Products mega menu with AI Studio marked `aria-current`, the launcher, the theme switch, Sign in and Get Started), the shared `WorkSuiteFooter` with one AI Studio column, and a call-to-action band. `/` opens with the shared `ProductHero` (catalogue entry `aistudio`), using the landing's own headline and lead. Its buttons are Get Started (portal sign-up, `from=aistudio`) and Request a Demo; signed-in visitors get Open the app and See plans. The existing sections (stats, control plane, Build and Run bentos, pricing, company, blog) are kept and now use kit tokens only (`bg-site-*`, `text-site-*`). They are full width on the kit's gutter, work in light and dark, and use logical (RTL-safe) spacing. Switzer is no longer loaded; the public pages use Inter, as the other sites do. The signed-in app, `/login` and every deep link are unchanged.
+- WorkSuite UI 0.11.0 (Worksuite-UI `main` 928c552): `@worksuite/admin-shell`, `@worksuite/shell` and `@worksuite/brand` go from 0.7.9 to 0.11.0, and `@worksuite/site-shell` 0.11.0 is added (`dependencies`, `overrides`, the lock, `vendor/SHA256SUMS`).
+- Hosts on the public pages come from the cloud domain. `vite.config.ts` passes the build's `NEXT_PUBLIC_CLOUD_DOMAIN` to the kit; without it the kit uses the page's `data-cloud-domain`, then its default. No WorkSuite host is hard-coded in `src/site`.
+
+### Added
+
+- `frontend/e2e/product-hero.spec.ts`: the kit's product-hero check (same file as on the other sites; it waits for the SPA's hero), at 375 / 768 / 1440 / 1920 px.
+- `frontend/e2e/site.spec.ts`: each public page in light and dark on the shared shell with one h1, no sideways scroll, axe WCAG 2.1 AA and no page errors. Also checks that no WorkSuite link points outside the build's cloud domain, that AI Studio is current in the Products menu, the hero action links, and that `/login` still renders outside the site shell.
+
 ## [1.52.2] — 2026-12-12
 
 ### Fixed

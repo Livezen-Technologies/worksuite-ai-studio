@@ -10,19 +10,17 @@
     <link rel="icon" href="/brand/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
     <meta name="theme-color" content="#0A6CFF" />
-    <!-- Switzer for the public site (Radiant); the app keeps Inter -->
-    <link rel="preconnect" href="https://api.fontshare.com" />
-    <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=switzer@400,500,600,700&amp;display=swap" />
     <script>
       try {
-        var t = localStorage.getItem('aistudio.theme');
+        // The WorkSuite choice (ws-theme, the public pages' theme switch) first, then the app's own.
+        var t = localStorage.getItem('ws-theme') || localStorage.getItem('aistudio.theme');
         if (t === 'dark' || (t !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
       } catch (e) {}
     </script>
-    <script type="module" crossorigin src="/assets/index-DMNevuH3.js"></script>
+    <script type="module" crossorigin src="/assets/index-uMmccYWT.js"></script>
     <link rel="modulepreload" crossorigin href="/assets/react-vendor-BOiyfzCO.js">
-    <link rel="modulepreload" crossorigin href="/assets/ui-D3lxgdbj.js">
-    <link rel="stylesheet" crossorigin href="/assets/index-BU6vxIua.css">
+    <link rel="modulepreload" crossorigin href="/assets/ui-DGDIgqyM.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-DDSmZpwA.css">
   </head>
   <body class="h-full">
     <div id="root"></div>

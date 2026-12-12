@@ -31,6 +31,9 @@ function latestRelease() {
  */
 export default defineConfig({
   base: '/',
+  // Every WorkSuite host on the public pages comes from the cloud domain: NEXT_PUBLIC_CLOUD_DOMAIN at build time (e.g.
+  // worksuitecloud.cc for dev), else the page's data-cloud-domain, else the kit's default. The kit reads this name.
+  define: { 'process.env.NEXT_PUBLIC_CLOUD_DOMAIN': JSON.stringify(process.env.NEXT_PUBLIC_CLOUD_DOMAIN ?? '') },
   plugins: [react(), tailwindcss(), latestRelease()],
   build: {
     outDir: '../public/app',

@@ -15,12 +15,14 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.2.8",
     "@headlessui/react": "^2.2.10",
     "@heroicons/react": "^2.2.0",
     "@tanstack/react-query": "^5.62.7",
-    "@worksuite/admin-shell": "file:vendor/worksuite-admin-shell-0.7.9.tgz",
-    "@worksuite/brand": "file:vendor/worksuite-brand-0.7.9.tgz",
-    "@worksuite/shell": "file:vendor/worksuite-shell-0.7.9.tgz",
+    "@worksuite/admin-shell": "file:vendor/worksuite-admin-shell-0.11.0.tgz",
+    "@worksuite/brand": "file:vendor/worksuite-brand-0.11.0.tgz",
+    "@worksuite/shell": "file:vendor/worksuite-shell-0.11.0.tgz",
+    "@worksuite/site-shell": "file:vendor/worksuite-site-shell-0.11.0.tgz",
     "clsx": "^2.1.1",
     "framer-motion": "^12.43.0",
     "qrcode-generator": "1.4.4",
@@ -50,8 +52,9 @@
     "vitest": "^4.1.12"
   },
   "overrides": {
-    "@worksuite/admin-shell": "file:vendor/worksuite-admin-shell-0.7.9.tgz",
-    "@worksuite/brand": "file:vendor/worksuite-brand-0.7.9.tgz",
-    "@worksuite/shell": "file:vendor/worksuite-shell-0.7.9.tgz"
+    "@worksuite/admin-shell": "file:vendor/worksuite-admin-shell-0.11.0.tgz",
+    "@worksuite/brand": "file:vendor/worksuite-brand-0.11.0.tgz",
+    "@worksuite/shell": "file:vendor/worksuite-shell-0.11.0.tgz",
+    "@worksuite/site-shell": "file:vendor/worksuite-site-shell-0.11.0.tgz"
   }
 }
